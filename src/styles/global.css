@@ -269,10 +269,20 @@ textarea {
   font-size: 0.9375rem;
   letter-spacing: 0.01em;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 240ms var(--ease),
     color 240ms var(--ease);
+}
+@media (max-width: 23.5rem) {
+  .boton {
+    padding: 0 var(--s-4);
+    font-size: 0.875rem;
+  }
+}
+.boton:active {
+  transform: translateY(1px);
 }
 .boton svg {
   transition: transform 320ms var(--ease);
@@ -310,15 +320,21 @@ textarea {
   transform: translateX(3px);
 }
 
-/* Muestra de pigmento en línea */
+/* Muestra de pigmento en línea: tres diluciones, como una tarjeta de pintura.
+   Así se lee también sobre una superficie del mismo pigmento. */
 .muestra {
   display: inline-block;
-  width: 0.72em;
+  width: 0.9em;
   height: 0.72em;
-  margin-right: 0.28em;
+  margin-right: 0.32em;
   vertical-align: 0.02em;
-  background: var(--c);
-  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 55%, transparent);
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--c) 70%, var(--basalto)) 0 33.3%,
+    var(--c) 33.3% 66.6%,
+    color-mix(in oklab, var(--c) 45%, var(--cal)) 66.6% 100%
+  );
+  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 45%, transparent);
 }
 
 /* Revelado por estratos: la foto aparece de abajo hacia arriba al entrar en pantalla.
@@ -343,12 +359,49 @@ textarea {
   }
 }
 
+/* ---------- Transiciones entre páginas ----------
+   La página nueva sube como un estrato sobre la anterior; la foto de la obra
+   viaja de la carta (o del índice) a su página. Astro las apaga con movimiento reducido. */
+@keyframes vt-estrato {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes vt-estrato-baja {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+html[data-astro-transition]::view-transition-old(root) {
+  animation: none;
+}
+html[data-astro-transition='forward']::view-transition-new(root) {
+  animation: 560ms var(--ease) both vt-estrato;
+}
+/* Al volver atrás, el estrato baja desde arriba. */
+html[data-astro-transition='back']::view-transition-new(root) {
+  animation: 480ms var(--ease) both vt-estrato-baja;
+}
+::view-transition-group(*) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease);
+}
+/* Una foto que no estaba en la página anterior aparece cuando el estrato ya la alcanzó. */
+@keyframes vt-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+::view-transition-new(*):only-child {
+  animation: vt-aparece 320ms var(--ease) 220ms both;
+}
+::view-transition-old(*):only-child {
+  animation: vt-aparece 160ms ease-in reverse both;
+}
+
+/* Movimiento reducido: sin desplazamientos ni recortes; los cambios de color se mantienen. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .estrato {
+    animation: none !important;
   }
 }

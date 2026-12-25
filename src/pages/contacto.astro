@@ -124,8 +124,19 @@ import { contacto, tipos } from '../data/obras';
   }
   .canales > div {
     display: grid;
-    grid-template-columns: 6.5rem 1fr;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
     gap: var(--s-3);
+  }
+  .canales dd {
+    overflow-wrap: anywhere;
+  }
+  .contacto > * {
+    min-width: 0;
+  }
+  @media (max-width: 23.5rem) {
+    .canales > div {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+    }
   }
   .form {
     display: grid;

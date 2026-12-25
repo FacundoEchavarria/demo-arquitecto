@@ -90,10 +90,18 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
       vacio.hidden = n > 0;
       estado.textContent = f === 'todas' ? '' : `${n} ${n === 1 ? 'obra' : 'obras'} de ${f.toLowerCase()}`;
     };
+    // Al filtrar, cada obra se acomoda en su nuevo lugar en vez de saltar.
+    // Los nombres de transición se ponen solo durante el filtro para no interferir con la navegación.
     const filtrar = (f: string) => {
-      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-      if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(() => aplicar(f));
-      else aplicar(f);
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+      if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return aplicar(f);
+      items.forEach((it, i) => it.style.setProperty('view-transition-name', `obra-${i}`));
+      lista.classList.add('filtrando');
+      const vt = doc.startViewTransition(() => aplicar(f));
+      vt.finished.finally(() => {
+        items.forEach((it) => it.style.removeProperty('view-transition-name'));
+        lista.classList.remove('filtrando');
+      });
     };
     filtros.forEach((b) => b.addEventListener('click', () => filtrar(b.dataset.filtro!)));
     document.querySelector('[data-reset]')?.addEventListener('click', () => filtrar('todas'));

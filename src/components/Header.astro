@@ -75,4 +75,15 @@ const links = [
     .nav { gap: var(--s-4); }
     .nav a { font-size: 0.875rem; }
   }
+  /* En pantallas muy angostas queda solo el isotipo; el enlace conserva su nombre accesible. */
+  @media (max-width: 23.5rem) {
+    .logo__txt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .nav { gap: var(--s-3); }
+  }
 </style>

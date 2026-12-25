@@ -33,7 +33,7 @@ const pasos = [
       {obras.map((o, i) => {
         const p = pigmentos[o.pigmento];
         return (
-          <li class:list={['franja', 'superficie', { 'is-open': i === 0 }]} data-pigmento={o.pigmento} data-tinta={p.tinta}>
+          <li class:list={['franja', 'superficie', { 'is-open': i === 0 }]} data-pigmento={o.pigmento} data-tinta={p.tinta} style={`--i:${i}`}>
             <a href={`/obras/${o.slug}/`} class="franja__link">
               <span class="franja__foto">
                 <Foto id={o.fotos[0].id} alt="" ratio={3 / 4} sizes="(min-width: 60rem) 45vw, 100vw" priority={i < 2} vt={`foto-${o.slug}`} />
@@ -199,6 +199,24 @@ const pasos = [
   }
   .franja__foto {
     display: none;
+  }
+  .franja__link:focus-visible {
+    outline-offset: -5px;
+  }
+  /* Al cargar, las franjas suben una tras otra como estratos de tierra. */
+  @keyframes franja-sube {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .franja {
+      animation: franja-sube 900ms var(--ease) both;
+      animation-delay: calc(var(--i) * 70ms + 100ms);
+    }
   }
   .franja__vertical {
     display: none;
@@ -392,18 +410,31 @@ const pasos = [
   .filas {
     border-top: 2px solid var(--basalto);
   }
+  /* Al pasar, el pigmento de la obra pinta la fila de izquierda a derecha. */
   .fila {
-    background: transparent;
+    background: linear-gradient(var(--bg), var(--bg)) left / 0% 100% no-repeat;
     color: var(--basalto);
     border-bottom: 1px solid color-mix(in oklab, var(--basalto) 25%, var(--cal));
     transition:
-      background-color 360ms var(--ease),
-      color 360ms var(--ease);
+      background-size 520ms var(--ease),
+      color 260ms var(--ease) 60ms;
   }
   .fila:hover,
   .fila:focus-within {
-    background: var(--bg);
+    background-size: 100% 100%;
     color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fila {
+      background-size: 100% 100%;
+      background-color: transparent;
+      background-image: none;
+      transition: background-color 260ms var(--ease), color 260ms var(--ease);
+    }
+    .fila:hover,
+    .fila:focus-within {
+      background-color: var(--bg);
+    }
   }
   .fila__link {
     display: grid;
@@ -452,10 +483,34 @@ const pasos = [
     margin-bottom: var(--s-8);
   }
   .corte {
+    position: relative;
     display: grid;
     gap: var(--s-7) var(--s-6);
-    border-bottom: 6px solid var(--ink);
-    padding-bottom: var(--s-6);
+    padding-bottom: calc(var(--s-6) + 6px);
+  }
+  /* La línea de suelo del corte se dibuja de izquierda a derecha al entrar en pantalla. */
+  .corte::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: var(--ink);
+    transform-origin: left center;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .corte::after {
+        animation: suelo linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 40%;
+      }
+      @keyframes suelo {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+    }
   }
   @media (min-width: 52rem) {
     .corte {

@@ -76,11 +76,17 @@ const anio = 2026;
     margin-bottom: var(--s-3);
     color: var(--ink-soft);
   }
-  .pie__cols li + li {
-    margin-top: var(--s-2);
+  .pie__cols li {
+    line-height: 1.4;
+  }
+  .pie__cols li:not(:has(a)) {
+    padding-block: var(--s-2);
   }
   .pie__cols a {
+    display: inline-block;
+    padding-block: var(--s-2);
     text-decoration: none;
+    text-underline-offset: 0.3em;
   }
   .pie__cols a:hover {
     text-decoration: underline;

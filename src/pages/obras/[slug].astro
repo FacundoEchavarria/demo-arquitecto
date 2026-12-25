@@ -43,7 +43,9 @@ const mensaje = encodeURIComponent(`Hola, vi la ${obra.nombre} en su web y quier
       </figure>
       <aside class="ficha" aria-label="Ficha técnica">
         <div class="ficha__muestra">
-          <span class="ficha__swatch" style={`--c:${p.color}`} aria-hidden="true"></span>
+          <span class="ficha__swatch" style={`--c:${p.color}`} aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
           <div>
             <p class="ficha__pig">{p.nombre}</p>
             <p class="meta ficha__origen">{p.origen}</p>
@@ -57,7 +59,7 @@ const mensaje = encodeURIComponent(`Hola, vi la ${obra.nombre} en su web y quier
           <div><dt class="meta">Superficie</dt><dd class="num">{obra.superficie.toLocaleString('es-AR')} m² cubiertos</dd></div>
           <div><dt class="meta">Año</dt><dd class="num">{obra.anio}</dd></div>
           <div><dt class="meta">Estado</dt><dd>{obra.estado}</dd></div>
-          <div><dt class="meta">Materiales</dt><dd>{obra.materiales.join(', ')}</dd></div>
+          <div><dt class="meta">Materiales</dt><dd>{obra.materiales.map((m, i) => (i ? m.toLowerCase() : m)).join(', ')}</dd></div>
         </dl>
       </aside>
     </div>
@@ -162,15 +164,39 @@ const mensaje = encodeURIComponent(`Hola, vi la ${obra.nombre} en su web y quier
     padding-bottom: var(--s-5);
     border-bottom: 2px solid var(--ink);
   }
+  /* Tarjeta de pintura: el pigmento en tres diluciones, que se cargan de abajo hacia arriba. */
   .ficha__swatch {
     flex: none;
-    width: 4rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 4.5rem;
     height: 4rem;
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .ficha__swatch span {
+    transform-origin: bottom;
+  }
+  .ficha__swatch span:nth-child(1) {
+    background: color-mix(in oklab, var(--c) 68%, var(--basalto));
+  }
+  .ficha__swatch span:nth-child(2) {
     background: var(--c);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, var(--basalto) 30%, transparent),
-      0 0 0 4px var(--bg),
-      0 0 0 5px var(--ink);
+    box-shadow: inset 1px 0 0 color-mix(in oklab, var(--ink) 30%, transparent), inset -1px 0 0 color-mix(in oklab, var(--ink) 30%, transparent);
+  }
+  .ficha__swatch span:nth-child(3) {
+    background: color-mix(in oklab, var(--c) 42%, var(--cal));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ficha__swatch span {
+      animation: carga 760ms var(--ease) both;
+      animation-delay: calc(380ms + var(--d, 0ms));
+    }
+    .ficha__swatch span:nth-child(2) { --d: 90ms; }
+    .ficha__swatch span:nth-child(3) { --d: 180ms; }
+    @keyframes carga {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
   }
   .ficha__pig {
     font-stretch: 118%;
