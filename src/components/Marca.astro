@@ -1,0 +1,10 @@
+---
+// Isotipo: tres brazos de un cardón dibujados como trazos. Autoría propia para la demo.
+interface Props { size?: number }
+const { size = 28 } = Astro.props;
+---
+<svg class="isotipo" width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <path d="M16 30V5" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+  <path d="M16 20h-6a3 3 0 0 1-3-3v-6" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 16h6a3 3 0 0 0 3-3V8" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

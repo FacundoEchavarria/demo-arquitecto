@@ -1,0 +1,237 @@
+---
+import Base from '../layouts/Base.astro';
+import Flecha from '../components/Flecha.astro';
+import { contacto, tipos } from '../data/obras';
+---
+<Base title="Contacto" description="Consultá por tu casa, reforma u obra con Cardón, taller de arquitectura en Yerba Buena, Tucumán. Sitio de demostración." pigmento="oxido" tinta="cal">
+  <section class="wrap contacto">
+    <div class="contacto__intro">
+      <h1 class="display">Contanos qué querés construir.</h1>
+      <p class="lead">Con tres datos ya podemos decirte si es una obra para nosotros y cómo seguimos.</p>
+      <dl class="canales">
+        <div><dt class="meta">WhatsApp</dt><dd><a href={`https://wa.me/${contacto.whatsapp}`}>{contacto.whatsappVisible}</a></dd></div>
+        <div><dt class="meta">Mail</dt><dd><a href={`mailto:${contacto.mail}`}>{contacto.mail}</a></dd></div>
+        <div><dt class="meta">Horario</dt><dd>{contacto.horario}</dd></div>
+        <div><dt class="meta">Taller</dt><dd>{contacto.ciudad}. Recibimos con turno.</dd></div>
+      </dl>
+    </div>
+
+    <form class="form" data-form novalidate action={`https://wa.me/${contacto.whatsapp}`} method="get">
+      <div class="campo">
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" name="nombre" autocomplete="name" required aria-describedby="nombre-err" />
+        <p class="error" id="nombre-err" hidden>Escribí tu nombre para saber a quién respondemos.</p>
+      </div>
+      <fieldset class="campo">
+        <legend>Qué tipo de obra es</legend>
+        <div class="opciones">
+          {tipos.map((t, i) => (
+            <label class="opcion">
+              <input type="radio" name="tipo" value={t} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="lugar">Dónde está el terreno o la casa</label>
+        <input id="lugar" name="lugar" placeholder="Por ejemplo: Yerba Buena, Tafí del Valle" required aria-describedby="lugar-err" />
+        <p class="error" id="lugar-err" hidden>Contanos la localidad, aunque sea aproximada.</p>
+      </div>
+      <div class="campo">
+        <label for="mensaje">Qué te imaginás <span class="opt">(opcional)</span></label>
+        <textarea id="mensaje" name="mensaje" rows="5" placeholder="Cuántas personas van a vivir, para cuándo lo necesitás, si ya tenés planos..."></textarea>
+      </div>
+      <div class="form__acciones">
+        <button class="boton boton--lleno" type="submit">Enviar por WhatsApp <Flecha /></button>
+        <a class="enlace" href={`mailto:${contacto.mail}`} data-mail>Prefiero mandar un mail</a>
+      </div>
+      <p class="meta form__nota">Se abre WhatsApp con tu mensaje armado. No guardamos nada en esta página. Los datos de contacto son de demostración.</p>
+    </form>
+  </section>
+</Base>
+
+<script>
+  import { contacto } from '../data/obras';
+
+  function iniciar() {
+    const form = document.querySelector<HTMLFormElement>('[data-form]');
+    if (!form) return;
+    const armar = () => {
+      const d = new FormData(form);
+      const nombre = String(d.get('nombre') || '').trim();
+      const lugar = String(d.get('lugar') || '').trim();
+      const tipo = String(d.get('tipo') || '');
+      const msg = String(d.get('mensaje') || '').trim();
+      return `Hola, soy ${nombre}. Quiero consultar por una obra de ${tipo.toLowerCase()} en ${lugar}.${msg ? `\n\n${msg}` : ''}`;
+    };
+    const validar = () => {
+      let primero: HTMLInputElement | null = null;
+      for (const id of ['nombre', 'lugar']) {
+        const el = form.querySelector<HTMLInputElement>(`#${id}`)!;
+        const err = form.querySelector<HTMLElement>(`#${id}-err`)!;
+        const mal = !el.value.trim();
+        err.hidden = !mal;
+        el.setAttribute('aria-invalid', String(mal));
+        if (mal && !primero) primero = el;
+      }
+      primero?.focus();
+      return !primero;
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validar()) return;
+      window.open(`https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(armar())}`, '_blank', 'noopener');
+    });
+    form.querySelector<HTMLAnchorElement>('[data-mail]')?.addEventListener('click', (e) => {
+      if (!validar()) {
+        e.preventDefault();
+        return;
+      }
+      (e.currentTarget as HTMLAnchorElement).href = `mailto:${contacto.mail}?subject=${encodeURIComponent('Consulta desde la web')}&body=${encodeURIComponent(armar())}`;
+    });
+  }
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .contacto {
+    display: grid;
+    gap: var(--s-8);
+    padding-block: var(--s-6) var(--s-9);
+  }
+  @media (min-width: 60rem) {
+    .contacto {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--s-9);
+    }
+  }
+  .contacto__intro {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .contacto__intro h1 {
+    font-size: clamp(2.3rem, 4.4vw + 0.6rem, 5rem);
+    max-width: 13ch;
+  }
+  .canales {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-5);
+    border-top: 2px solid var(--ink);
+    padding-top: var(--s-5);
+  }
+  .canales > div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--s-3);
+  }
+  .form {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--cal);
+    color: var(--basalto);
+    --ink: var(--basalto);
+    --bg: var(--cal);
+    --line: color-mix(in oklab, var(--basalto) 30%, var(--cal));
+  }
+  .campo {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .campo label,
+  .campo legend {
+    font-stretch: 112%;
+    font-weight: 620;
+    font-size: 0.9375rem;
+    padding: 0;
+  }
+  .opt {
+    font-weight: 420;
+    color: var(--ink-soft);
+  }
+  input:not([type='radio']),
+  textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--s-3);
+    border: 0;
+    border-bottom: 2px solid var(--basalto);
+    background: var(--cal-2);
+    border-radius: 0;
+    caret-color: var(--p-oxido);
+  }
+  textarea {
+    resize: vertical;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in oklab, var(--basalto) 62%, var(--cal-2));
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--basalto);
+    outline-offset: 2px;
+  }
+  [aria-invalid='true'] {
+    border-bottom-color: var(--p-oxido) !important;
+  }
+  .error {
+    color: var(--p-oxido);
+    font-weight: 560;
+    font-size: 0.9375rem;
+  }
+  .opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+  .opcion {
+    position: relative;
+  }
+  .opcion input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+  }
+  .opcion span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--s-4);
+    border: 1.5px solid var(--basalto);
+    font-weight: 560;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: background-color 200ms var(--ease), color 200ms var(--ease);
+  }
+  .opcion:hover span {
+    background: var(--cal-2);
+  }
+  .opcion input:checked + span {
+    background: var(--basalto);
+    color: var(--cal);
+  }
+  .opcion input:focus-visible + span {
+    outline: 2px solid var(--basalto);
+    outline-offset: 3px;
+  }
+  .form__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-5);
+  }
+  .form__nota {
+    color: var(--ink-soft);
+    font-weight: 460;
+  }
+</style>

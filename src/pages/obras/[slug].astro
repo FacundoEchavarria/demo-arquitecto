@@ -1,0 +1,285 @@
+---
+import Base from '../../layouts/Base.astro';
+import Foto from '../../components/Foto.astro';
+import Flecha from '../../components/Flecha.astro';
+import { obras, contacto, type Obra } from '../../data/obras';
+import { pigmentos } from '../../data/pigmentos';
+import { unsplash } from '../../lib/img';
+
+export function getStaticPaths() {
+  return obras.map((obra, i) => ({
+    params: { slug: obra.slug },
+    props: { obra, siguiente: obras[(i + 1) % obras.length] },
+  }));
+}
+
+interface Props {
+  obra: Obra;
+  siguiente: Obra;
+}
+const { obra, siguiente } = Astro.props;
+const p = pigmentos[obra.pigmento];
+const ps = pigmentos[siguiente.pigmento];
+const [portada, ...resto] = obra.fotos;
+const mensaje = encodeURIComponent(`Hola, vi la ${obra.nombre} en su web y quiero consultar por un proyecto parecido.`);
+---
+<Base
+  title={obra.nombre}
+  description={`${obra.nombre}, ${obra.lugar}. ${obra.bajada} Obra ficticia de un sitio de demostración.`}
+  pigmento={obra.pigmento}
+  tinta={p.tinta}
+  image={unsplash(portada.id, 1200, 1200 / 630)}
+>
+  <article>
+    <header class="wrap cab">
+      <a class="meta volver" href="/obras/"><span class="volver__f"><Flecha size={14} /></span> Todas las obras</a>
+      <h1 class="display cab__tit">{obra.nombre}</h1>
+      <p class="lead cab__bajada">{obra.bajada}</p>
+    </header>
+
+    <div class="wrap portada">
+      <figure class="portada__foto">
+        <Foto id={portada.id} alt={portada.alt} ratio={3 / 2} sizes="(min-width: 60rem) 66vw, 100vw" priority vt={`foto-${obra.slug}`} />
+      </figure>
+      <aside class="ficha" aria-label="Ficha técnica">
+        <div class="ficha__muestra">
+          <span class="ficha__swatch" style={`--c:${p.color}`} aria-hidden="true"></span>
+          <div>
+            <p class="ficha__pig">{p.nombre}</p>
+            <p class="meta ficha__origen">{p.origen}</p>
+          </div>
+        </div>
+        <dl class="ficha__datos">
+          <div><dt class="meta">Lugar</dt><dd>{obra.lugar}</dd></div>
+          <div><dt class="meta">Coordenadas</dt><dd class="num">{obra.coordenadas}</dd></div>
+          <div><dt class="meta">Tipo</dt><dd>{obra.tipo}</dd></div>
+          <div><dt class="meta">Programa</dt><dd>{obra.programa}</dd></div>
+          <div><dt class="meta">Superficie</dt><dd class="num">{obra.superficie.toLocaleString('es-AR')} m² cubiertos</dd></div>
+          <div><dt class="meta">Año</dt><dd class="num">{obra.anio}</dd></div>
+          <div><dt class="meta">Estado</dt><dd>{obra.estado}</dd></div>
+          <div><dt class="meta">Materiales</dt><dd>{obra.materiales.join(', ')}</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <section class="superficie relato seccion" data-pigmento="cal" aria-label="Sobre la obra">
+      <div class="wrap relato__in">
+        <div class="bloque">
+          <h2 class="h3">El lugar</h2>
+          <p>{obra.lugarTexto}</p>
+        </div>
+        <div class="bloque">
+          <h2 class="h3">La idea</h2>
+          <p>{obra.idea}</p>
+        </div>
+        <div class="bloque">
+          <h2 class="h3">El material</h2>
+          <p>{obra.material}</p>
+        </div>
+      </div>
+
+      <div class="wrap galeria">
+        {resto.map((f, i) => (
+          <figure class:list={['galeria__item', `galeria__item--${i % 3}`]}>
+            <Foto class="estrato" id={f.id} alt={f.alt} ratio={i % 3 === 0 ? 3 / 2 : 4 / 5} sizes={i % 3 === 0 ? '(min-width: 60rem) 80vw, 100vw' : '(min-width: 60rem) 40vw, 100vw'} />
+            <figcaption class="meta">
+              {f.pie ?? f.alt} <span class="credito">Foto: {f.autor} / Unsplash</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="wrap consulta">
+        <p class="h3">¿Querés algo parecido para tu terreno?</p>
+        <a class="boton boton--lleno" href={`https://wa.me/${contacto.whatsapp}?text=${mensaje}`}>Consultar por WhatsApp <Flecha /></a>
+      </div>
+    </section>
+
+    <nav class="superficie siguiente" data-pigmento={siguiente.pigmento} data-tinta={ps.tinta} aria-label="Siguiente obra">
+      <a class="wrap siguiente__link" href={`/obras/${siguiente.slug}/`}>
+        <span class="meta">Siguiente obra · {ps.nombre}</span>
+        <span class="display siguiente__tit">{siguiente.nombre}</span>
+        <span class="siguiente__lugar">{siguiente.lugar} <Flecha size={22} /></span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .cab {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-5) var(--s-7);
+  }
+  .volver {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    justify-self: start;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .volver__f {
+    display: inline-flex;
+    rotate: 180deg;
+  }
+  .volver:hover {
+    text-decoration: underline;
+  }
+  .cab__tit {
+    max-width: 14ch;
+  }
+  .cab__bajada {
+    max-width: 38ch;
+  }
+
+  .portada {
+    display: grid;
+    gap: var(--s-6);
+    padding-bottom: var(--s-8);
+  }
+  @media (min-width: 60rem) {
+    .portada {
+      grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+      align-items: start;
+    }
+    .ficha {
+      position: sticky;
+      top: var(--s-5);
+    }
+  }
+  .portada__foto :global(img) {
+    width: 100%;
+  }
+
+  .ficha {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .ficha__muestra {
+    display: flex;
+    gap: var(--s-4);
+    align-items: center;
+    padding-bottom: var(--s-5);
+    border-bottom: 2px solid var(--ink);
+  }
+  .ficha__swatch {
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+    background: var(--c);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--basalto) 30%, transparent),
+      0 0 0 4px var(--bg),
+      0 0 0 5px var(--ink);
+  }
+  .ficha__pig {
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.2;
+  }
+  .ficha__origen {
+    margin-top: var(--s-1);
+    font-weight: 480;
+  }
+  .ficha__datos {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .ficha__datos > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .ficha__datos dt {
+    padding-top: 0.15em;
+  }
+  .ficha__datos dd {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .relato__in {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 52rem) {
+    .relato__in {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-6);
+    }
+  }
+  .bloque {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    max-width: 44ch;
+  }
+
+  .galeria {
+    display: grid;
+    gap: var(--s-8) var(--s-6);
+    margin-top: var(--s-9);
+  }
+  @media (min-width: 52rem) {
+    .galeria {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .galeria__item--0 {
+      grid-column: 1 / span 10;
+    }
+    .galeria__item--1 {
+      grid-column: 2 / span 5;
+    }
+    .galeria__item--2 {
+      grid-column: 8 / span 5;
+      margin-top: var(--s-10);
+    }
+  }
+  .galeria__item :global(img) {
+    width: 100%;
+  }
+  .galeria figcaption {
+    margin-top: var(--s-3);
+    font-weight: 480;
+    max-width: 60ch;
+  }
+  .credito {
+    display: block;
+    margin-top: var(--s-1);
+    color: var(--ink-soft);
+  }
+
+  .consulta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    margin-top: var(--s-9);
+    padding-top: var(--s-6);
+    border-top: 2px solid var(--ink);
+  }
+
+  .siguiente__link {
+    display: grid;
+    gap: var(--s-3);
+    padding-block: clamp(4rem, 10vw, 8rem);
+    text-decoration: none;
+  }
+  .siguiente__tit {
+    transition: letter-spacing 700ms var(--ease);
+  }
+  .siguiente__link:hover .siguiente__tit {
+    letter-spacing: -0.01em;
+  }
+  .siguiente__lugar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: var(--t-lead);
+  }
+</style>

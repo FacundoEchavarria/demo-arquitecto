@@ -1,0 +1,28 @@
+---
+import { unsplash, srcset } from '../lib/img';
+interface Props {
+  id: string;
+  alt: string;
+  ratio?: number;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+  priority?: boolean;
+  vt?: string;
+}
+const { id, alt, ratio = 4 / 3, sizes = '100vw', loading = 'lazy', class: cls, priority = false, vt } = Astro.props;
+const w = 1280;
+---
+<img
+  class={cls}
+  src={unsplash(id, w, ratio)}
+  srcset={srcset(id, ratio)}
+  sizes={sizes}
+  width={w}
+  height={Math.round(w / ratio)}
+  alt={alt}
+  loading={priority ? 'eager' : loading}
+  decoding="async"
+  fetchpriority={priority ? 'high' : undefined}
+  transition:name={vt}
+/>

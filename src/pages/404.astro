@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Flecha from '../components/Flecha.astro';
+---
+<Base title="Página no encontrada" description="Esta página no existe." pigmento="rosa" tinta="basalto">
+  <section class="wrap seccion nf">
+    <h1 class="display">Acá no hay nada construido.</h1>
+    <p class="lead">La página que buscás no existe o se mudó.</p>
+    <a class="boton" href="/obras/">Ver las obras <Flecha /></a>
+  </section>
+</Base>
+<style>
+  .nf { display: grid; gap: var(--s-5); justify-items: start; min-height: 60svh; align-content: center; }
+  .nf h1 { max-width: 14ch; }
+</style>

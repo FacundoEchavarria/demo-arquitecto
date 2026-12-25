@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import Flecha from '../components/Flecha.astro';
+import { equipo, estudioFotos } from '../data/obras';
+import { pigmentos } from '../data/pigmentos';
+
+const criterios = [
+  { titulo: 'Sombra primero', texto: 'En el noroeste el problema es el calor más que el frío. Galerías, aleros, patios y celosías antes que aire acondicionado.', pig: pigmentos.oxido },
+  { titulo: 'Lo que hay cerca', texto: 'Piedra del terreno, ladrillo de horno de la zona, madera de aserraderos de la provincia. Menos flete y cuadrillas que conocen el material.', pig: pigmentos.tafi },
+  { titulo: 'Una sola mano', texto: 'La misma persona que dibuja la casa la dirige en obra. Nada se pierde entre el plano y el ladrillo.', pig: pigmentos.yunga },
+];
+---
+<Base title="Estudio" description="Quiénes somos y cómo trabajamos en Cardón, taller de arquitectura de Yerba Buena, Tucumán. Sitio de demostración." pigmento="cal">
+  <section class="wrap cab">
+    <h1 class="display cab__tit">Un taller de cuatro personas al pie del cerro.</h1>
+    <div class="cab__txt">
+      <p class="lead">Cardón nació en 2016 entre dos compañeros de facultad que querían hacer casas para el clima de Tucumán y no para una revista.</p>
+      <p>Hoy somos cuatro. Tomamos entre cuatro y seis obras por año para poder ir a todas, conocer a cada familia y estar en el terreno cuando hace falta decidir algo.</p>
+    </div>
+  </section>
+
+  <div class="wrap fotos">
+    <figure class="fotos__a"><Foto class="estrato" id={estudioFotos[1].id} alt={estudioFotos[1].alt} ratio={3 / 2} sizes="(min-width: 60rem) 60vw, 100vw" priority /></figure>
+    <figure class="fotos__b"><Foto class="estrato" id={estudioFotos[0].id} alt={estudioFotos[0].alt} ratio={4 / 5} sizes="(min-width: 60rem) 30vw, 70vw" /></figure>
+  </div>
+
+  <section class="superficie seccion" data-pigmento="basalto" aria-labelledby="criterios">
+    <div class="wrap">
+      <h2 id="criterios" class="h2 criterios__tit">Tres criterios que no negociamos.</h2>
+      <ul class="criterios">
+        {criterios.map((c) => (
+          <li class="criterio">
+            <span class="criterio__swatch" style={`--c:${c.pig.color}`} aria-hidden="true"></span>
+            <h3 class="h3">{c.titulo}</h3>
+            <p>{c.texto}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="equipo">
+    <div class="wrap equipo__in">
+      <h2 id="equipo" class="h2">Quiénes somos</h2>
+      <ul class="equipo">
+        {equipo.map((p) => (
+          <li class="persona">
+            <p class="h3">{p.nombre}</p>
+            <p class="meta persona__rol">{p.rol}</p>
+            <p class="persona__txt">{p.texto}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="superficie seccion" data-pigmento="ocre" data-tinta="basalto" aria-labelledby="donde">
+    <div class="wrap donde">
+      <h2 id="donde" class="h2">Dónde trabajamos</h2>
+      <div class="prosa">
+        <p class="lead">En toda la provincia de Tucumán y en los Valles Calchaquíes.</p>
+        <p>Para obras fuera de Gran San Miguel sumamos las visitas al presupuesto desde el primer día, así no hay sorpresas. Si tu terreno está más lejos, escribinos igual: a veces trabajamos con un estudio local que dirige la obra.</p>
+      </div>
+      <a class="boton" href="/contacto/">Escribinos <Flecha /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cab {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--s-6) var(--s-8);
+  }
+  @media (min-width: 60rem) {
+    .cab {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      align-items: end;
+      gap: var(--s-8);
+    }
+  }
+  .cab__tit {
+    font-size: clamp(2.3rem, 4.4vw + 0.6rem, 5rem);
+    max-width: 16ch;
+  }
+  .cab__txt {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 46ch;
+  }
+  .fotos {
+    display: grid;
+    gap: var(--s-5);
+    padding-bottom: var(--s-9);
+  }
+  @media (min-width: 52rem) {
+    .fotos {
+      grid-template-columns: 2fr 1fr;
+      align-items: end;
+    }
+  }
+  .fotos img {
+    width: 100%;
+  }
+  .criterios__tit {
+    max-width: 18ch;
+    margin-bottom: var(--s-8);
+  }
+  .criterios {
+    display: grid;
+    gap: var(--s-7) var(--s-6);
+  }
+  @media (min-width: 52rem) {
+    .criterios {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .criterio {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    max-width: 40ch;
+  }
+  .criterio__swatch {
+    width: 100%;
+    height: 7rem;
+    margin-bottom: var(--s-3);
+    background: var(--c);
+  }
+  .equipo__in {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 60rem) {
+    .equipo__in {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    }
+  }
+  .equipo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    border-top: 2px solid var(--basalto);
+  }
+  .persona {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding: var(--s-5) var(--s-5) var(--s-6) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .persona__rol {
+    color: var(--ink-soft);
+  }
+  .persona__txt {
+    margin-top: var(--s-2);
+    max-width: 34ch;
+  }
+  .donde {
+    display: grid;
+    gap: var(--s-6);
+    justify-items: start;
+  }
+  @media (min-width: 60rem) {
+    .donde {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+      align-items: start;
+    }
+  }
+</style>

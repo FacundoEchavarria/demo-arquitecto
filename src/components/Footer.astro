@@ -1,0 +1,98 @@
+---
+import Marca from './Marca.astro';
+import { contacto } from '../data/obras';
+const anio = 2026;
+---
+<footer class="pie superficie" data-pigmento="basalto">
+  <div class="wrap pie__in">
+    <div class="pie__marca">
+      <Marca size={36} />
+      <p class="pie__nombre">Cardón</p>
+      <p class="meta">Taller de arquitectura · {contacto.ciudad}</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <p class="meta pie__tit">Sitio</p>
+        <ul>
+          <li><a href="/obras/">Obras</a></li>
+          <li><a href="/estudio/">Estudio</a></li>
+          <li><a href="/contacto/">Contacto</a></li>
+          <li><a href="/creditos/">Créditos de fotos</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="meta pie__tit">Escribinos</p>
+        <ul>
+          <li><a href={`https://wa.me/${contacto.whatsapp}`}>WhatsApp {contacto.whatsappVisible}</a></li>
+          <li><a href={`mailto:${contacto.mail}`}>{contacto.mail}</a></li>
+          <li>{contacto.horario}</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pie__aviso">
+      Sitio de demostración. Cardón es un estudio ficticio: las obras, las personas, los datos de contacto y los textos son inventados. Las fotos son de Unsplash y no muestran obras de este estudio.
+    </p>
+    <p class="meta pie__legal">© {anio} Cardón · Demo</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    padding-block: var(--s-9) var(--s-6);
+  }
+  .pie__in {
+    display: grid;
+    gap: var(--s-7);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 52rem) {
+    .pie__in {
+      grid-template-columns: 1.2fr 1fr;
+    }
+    .pie__aviso,
+    .pie__legal {
+      grid-column: 1 / -1;
+    }
+  }
+  .pie__nombre {
+    margin-top: var(--s-3);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  .pie__marca .meta {
+    margin-top: var(--s-3);
+    color: var(--ink-soft);
+  }
+  .pie__cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--s-6);
+  }
+  .pie__tit {
+    margin-bottom: var(--s-3);
+    color: var(--ink-soft);
+  }
+  .pie__cols li + li {
+    margin-top: var(--s-2);
+  }
+  .pie__cols a {
+    text-decoration: none;
+  }
+  .pie__cols a:hover {
+    text-decoration: underline;
+  }
+  .pie__aviso {
+    max-width: 70ch;
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  .pie__legal {
+    color: var(--ink-soft);
+  }
+</style>

@@ -1,0 +1,276 @@
+---
+import Base from '../../layouts/Base.astro';
+import Foto from '../../components/Foto.astro';
+import Flecha from '../../components/Flecha.astro';
+import { obras, tipos } from '../../data/obras';
+import { pigmentos } from '../../data/pigmentos';
+
+const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
+---
+<Base title="Obras" description="Casas, reformas, vivienda colectiva y equipamiento de Cardón en Tucumán y los Valles. Sitio de demostración." pigmento="cal">
+  <section class="wrap cab">
+    <h1 class="display">Obras</h1>
+    <p class="lead">Seis obras entre el monte, el valle y la ciudad. Cada una con el color de su tierra.</p>
+  </section>
+
+  <div class="wrap controles" data-controles hidden>
+    <div class="filtros" role="group" aria-label="Filtrar por tipo">
+      <button type="button" class="chip" aria-pressed="true" data-filtro="todas">Todas <span class="num">{obras.length}</span></button>
+      {tipos.map((t) => (
+        <button type="button" class="chip" aria-pressed="false" data-filtro={t}>
+          {t} <span class="num">{conteo(t)}</span>
+        </button>
+      ))}
+    </div>
+    <div class="vista" role="group" aria-label="Forma de ver">
+      <button type="button" class="chip" aria-pressed="true" data-vista="grilla">Grilla</button>
+      <button type="button" class="chip" aria-pressed="false" data-vista="indice">Índice</button>
+    </div>
+  </div>
+
+  <p class="wrap meta estado" aria-live="polite" data-estado></p>
+
+  <section class="wrap" aria-label="Lista de obras">
+    <ul class="obras" data-lista data-modo="grilla">
+      {obras.map((o, i) => {
+        const p = pigmentos[o.pigmento];
+        return (
+          <li class="obra" data-tipo={o.tipo}>
+            <a href={`/obras/${o.slug}/`} class="obra__link">
+              <span class="obra__foto superficie" data-pigmento={o.pigmento}>
+                <Foto
+                  id={o.fotos[0].id}
+                  alt=""
+                  ratio={i % 3 === 0 ? 4 / 5 : 5 / 4}
+                  sizes="(min-width: 60rem) 45vw, 100vw"
+                  priority={i < 2}
+                  vt={`foto-${o.slug}`}
+                />
+              </span>
+              <span class="obra__txt">
+                <span class="h3 obra__nombre">{o.nombre}</span>
+                <span class="obra__datos">
+                  <span>{o.lugar}</span>
+                  <span>{o.tipo}</span>
+                  <span class="num">{o.superficie.toLocaleString('es-AR')} m²</span>
+                  <span class="num">{o.estado === 'En obra' ? 'En obra' : o.anio}</span>
+                </span>
+                <span class="meta obra__pig"><span class="muestra" style={`--c:${p.color}`} />{p.nombre}</span>
+              </span>
+              <span class="obra__ver" aria-hidden="true"><Flecha /></span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="vacio" data-vacio hidden>No hay obras de ese tipo todavía. <button type="button" class="enlace-btn" data-reset>Ver todas</button></p>
+  </section>
+</Base>
+
+<script>
+  function iniciar() {
+    const lista = document.querySelector<HTMLElement>('[data-lista]');
+    const controles = document.querySelector<HTMLElement>('[data-controles]');
+    if (!lista || !controles) return;
+    controles.hidden = false;
+    const estado = document.querySelector<HTMLElement>('[data-estado]')!;
+    const vacio = document.querySelector<HTMLElement>('[data-vacio]')!;
+    const items = [...lista.querySelectorAll<HTMLElement>('.obra')];
+    const filtros = [...controles.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+    const vistas = [...controles.querySelectorAll<HTMLButtonElement>('[data-vista]')];
+
+    const aplicar = (f: string) => {
+      let n = 0;
+      items.forEach((it) => {
+        const ok = f === 'todas' || it.dataset.tipo === f;
+        it.hidden = !ok;
+        if (ok) n++;
+      });
+      filtros.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === f)));
+      vacio.hidden = n > 0;
+      estado.textContent = f === 'todas' ? '' : `${n} ${n === 1 ? 'obra' : 'obras'} de ${f.toLowerCase()}`;
+    };
+    const filtrar = (f: string) => {
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(() => aplicar(f));
+      else aplicar(f);
+    };
+    filtros.forEach((b) => b.addEventListener('click', () => filtrar(b.dataset.filtro!)));
+    document.querySelector('[data-reset]')?.addEventListener('click', () => filtrar('todas'));
+
+    const modo = (m: string) => {
+      lista.dataset.modo = m;
+      vistas.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === m)));
+      try { localStorage.setItem('cardon-vista', m); } catch {}
+    };
+    vistas.forEach((b) => b.addEventListener('click', () => modo(b.dataset.vista!)));
+    try {
+      const guardada = localStorage.getItem('cardon-vista');
+      if (guardada === 'indice' || guardada === 'grilla') modo(guardada);
+    } catch {}
+  }
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .cab {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-6) var(--s-7);
+  }
+  .controles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-4);
+    border-bottom: 2px solid var(--basalto);
+  }
+  .controles[hidden] {
+    display: none;
+  }
+  .filtros,
+  .vista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.75rem;
+    padding: 0 var(--s-4);
+    border: 1.5px solid var(--basalto);
+    background: transparent;
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition:
+      background-color 220ms var(--ease),
+      color 220ms var(--ease);
+  }
+  .chip .num {
+    font-weight: 450;
+    opacity: 0.72;
+  }
+  .chip:hover {
+    background: var(--cal-2);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--basalto);
+    color: var(--cal);
+  }
+  .estado {
+    min-height: 1.4em;
+    padding-block: var(--s-3);
+    color: var(--ink-soft);
+  }
+
+  /* Grilla: dos columnas desfasadas, como fichas sobre una mesa */
+  .obras {
+    display: grid;
+    gap: var(--s-8) var(--s-6);
+    padding-bottom: var(--s-9);
+  }
+  .obra[hidden] {
+    display: none;
+  }
+  .obra__link {
+    display: grid;
+    gap: var(--s-4);
+    text-decoration: none;
+  }
+  .obra__foto {
+    display: block;
+    padding: var(--s-3);
+    overflow: hidden;
+  }
+  .obra__foto :global(img) {
+    width: 100%;
+    transition: transform 900ms var(--ease);
+  }
+  .obra__link:hover .obra__foto :global(img) {
+    transform: scale(1.025);
+  }
+  .obra__txt {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .obra__datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .obra__ver {
+    display: none;
+  }
+  @media (min-width: 52rem) {
+    .obras[data-modo='grilla'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .obras[data-modo='grilla'] .obra:nth-child(even) {
+      margin-top: var(--s-10);
+    }
+  }
+
+  /* Índice: una tabla de lectura rápida */
+  .obras[data-modo='indice'] {
+    gap: 0;
+  }
+  .obras[data-modo='indice'] .obra {
+    border-bottom: 1px solid var(--line);
+  }
+  .obras[data-modo='indice'] .obra__link {
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+  }
+  .obras[data-modo='indice'] .obra__foto {
+    padding: 0;
+    width: 4.5rem;
+    aspect-ratio: 1;
+  }
+  .obras[data-modo='indice'] .obra__foto :global(img) {
+    height: 100%;
+    object-fit: cover;
+  }
+  .obras[data-modo='indice'] .obra__pig {
+    display: none;
+  }
+  .obras[data-modo='indice'] .obra__ver {
+    display: block;
+    transition: transform 320ms var(--ease);
+  }
+  .obras[data-modo='indice'] .obra__link:hover .obra__ver {
+    transform: translateX(4px);
+  }
+  @media (min-width: 52rem) {
+    .obras[data-modo='indice'] .obra__txt {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr);
+      align-items: baseline;
+    }
+    .obras[data-modo='indice'] .obra__datos {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 6rem 5rem;
+      text-align: left;
+    }
+  }
+
+  .vacio {
+    padding-block: var(--s-8);
+  }
+  .enlace-btn {
+    border: 0;
+    background: none;
+    padding: 0;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+</style>

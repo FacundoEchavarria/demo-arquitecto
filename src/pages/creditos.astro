@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { obras, estudioFotos } from '../data/obras';
+const fotos = [
+  ...obras.flatMap((o) => o.fotos.map((f) => ({ ...f, obra: o.nombre }))),
+  ...estudioFotos.map((f) => ({ ...f, obra: 'Estudio' })),
+];
+---
+<Base title="Créditos de fotos" description="Créditos de las fotos de Unsplash usadas en esta demo." pigmento="cal">
+  <section class="wrap seccion">
+    <h1 class="h2">Créditos de fotos</h1>
+    <p class="lead intro">Todas las fotos son de Unsplash, con su licencia. Se usan para ilustrar obras inventadas y no muestran trabajos de este estudio.</p>
+    <table class="tabla">
+      <thead><tr><th scope="col">Se usa en</th><th scope="col">Foto</th><th scope="col">Autor</th></tr></thead>
+      <tbody>
+        {fotos.map((f) => (
+          <tr><td>{f.obra}</td><td>{f.alt}</td><td>{f.autor}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</Base>
+<style>
+  .intro { margin-block: var(--s-4) var(--s-7); max-width: 48ch; }
+  .tabla { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  .tabla th { text-align: left; font-stretch: 112%; font-weight: 600; font-size: var(--t-meta); padding: var(--s-3) var(--s-3) var(--s-3) 0; border-bottom: 2px solid var(--basalto); }
+  .tabla td { padding: var(--s-3) var(--s-3) var(--s-3) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  @media (max-width: 40rem) { .tabla th:nth-child(2), .tabla td:nth-child(2) { display: none; } }
+</style>

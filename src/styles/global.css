@@ -1,0 +1,340 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+/* ---------- Tokens ---------- */
+:root {
+  --cal: #ecede9;
+  --cal-2: #e1e3dd;
+  --basalto: #1b1a18;
+  --basalto-2: #2a2825;
+
+  --p-tafi: #8a9084;
+  --p-oxido: #8b2e1b;
+  --p-yunga: #1e3a2b;
+  --p-aconquija: #3d5a73;
+  --p-ocre: #c88a2e;
+  --p-rosa: #d08e7e;
+
+  /* Color de la superficie actual: cada sección lo redefine. */
+  --bg: var(--cal);
+  --ink: var(--basalto);
+  --ink-soft: color-mix(in oklab, var(--ink) 74%, var(--bg));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+
+  --font: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+
+  --t-display: clamp(2.6rem, 6.2vw + 0.6rem, 6rem);
+  --t-h2: clamp(1.9rem, 3.2vw + 0.7rem, 3.5rem);
+  --t-h3: clamp(1.25rem, 0.8vw + 1rem, 1.6rem);
+  --t-lead: clamp(1.2rem, 1vw + 0.95rem, 1.6rem);
+  --t-body: 1.0625rem;
+  --t-meta: 0.8125rem;
+
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+
+  --gutter: clamp(1.25rem, 3.5vw, 3rem);
+  --max: 90rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-h: 4.5rem;
+
+  color-scheme: light;
+}
+
+/* Superficies de pigmento. `data-tinta` define el color de texto. */
+[data-pigmento='tafi'] { --bg: var(--p-tafi); }
+[data-pigmento='oxido'] { --bg: var(--p-oxido); }
+[data-pigmento='yunga'] { --bg: var(--p-yunga); }
+[data-pigmento='aconquija'] { --bg: var(--p-aconquija); }
+[data-pigmento='ocre'] { --bg: var(--p-ocre); }
+[data-pigmento='rosa'] { --bg: var(--p-rosa); }
+[data-pigmento='basalto'] { --bg: var(--basalto); --ink: var(--cal); }
+[data-pigmento='cal'] { --bg: var(--cal); --ink: var(--basalto); }
+[data-tinta='cal'] { --ink: var(--cal); }
+[data-tinta='basalto'] { --ink: var(--basalto); }
+
+.superficie {
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--header-h);
+  scrollbar-color: var(--basalto) var(--cal-2);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  font-stretch: 100%;
+  font-weight: 400;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s-4);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--s-3) var(--s-4);
+  background: var(--basalto);
+  color: var(--cal);
+  font-weight: 600;
+}
+.skip:focus {
+  top: var(--s-4);
+}
+
+/* ---------- Tipografía ---------- */
+.display {
+  font-size: var(--t-display);
+  font-stretch: 125%;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+}
+
+.h2 {
+  font-size: var(--t-h2);
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.h3 {
+  font-size: var(--t-h3);
+  font-stretch: 112%;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.lead {
+  font-size: var(--t-lead);
+  line-height: 1.38;
+  font-weight: 420;
+  max-width: 34ch;
+}
+
+.meta {
+  font-size: var(--t-meta);
+  font-stretch: 112%;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.prosa {
+  max-width: 62ch;
+}
+.prosa p + p {
+  margin-top: 1em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Layout ---------- */
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.seccion {
+  padding-block: clamp(4rem, 9vw, 8rem);
+}
+
+/* ---------- Controles ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3rem;
+  padding: 0 var(--s-5);
+  border: 2px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  font-stretch: 112%;
+  font-weight: 650;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 240ms var(--ease),
+    color 240ms var(--ease);
+}
+.boton svg {
+  transition: transform 320ms var(--ease);
+}
+.boton:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.boton:hover svg {
+  transform: translateX(3px);
+}
+.boton--lleno {
+  background: var(--ink);
+  color: var(--bg);
+}
+.boton--lleno:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+  font-stretch: 112%;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+.enlace svg {
+  transition: transform 320ms var(--ease);
+}
+.enlace:hover svg {
+  transform: translateX(3px);
+}
+
+/* Muestra de pigmento en línea */
+.muestra {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.28em;
+  vertical-align: 0.02em;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--basalto) 25%, transparent);
+}
+
+/* Revelado por estratos: la foto aparece de abajo hacia arriba al entrar en pantalla.
+   Solo donde el navegador soporta animaciones ligadas al scroll; si no, se ve directo. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .estrato {
+      animation: estrato linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @keyframes estrato {
+      from {
+        clip-path: inset(38% 0 0 0);
+        transform: translateY(1.5rem);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+        transform: none;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
