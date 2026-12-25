@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T18:27:32.039870Z",
+  "title": "Design System: Cardón",
+  "extensions": {
+    "colorMeta": {
+      "cal": {
+        "role": "neutral",
+        "displayName": "Cal"
+      },
+      "cal-2": {
+        "role": "neutral",
+        "displayName": "Cal sombra"
+      },
+      "basalto": {
+        "role": "neutral",
+        "displayName": "Basalto"
+      },
+      "basalto-2": {
+        "role": "neutral",
+        "displayName": "Basalto claro"
+      },
+      "gris-tafi": {
+        "role": "primary",
+        "displayName": "Gris Tafí"
+      },
+      "oxido-quebrada": {
+        "role": "primary",
+        "displayName": "Óxido de quebrada"
+      },
+      "verde-yunga": {
+        "role": "primary",
+        "displayName": "Verde yunga"
+      },
+      "azul-aconquija": {
+        "role": "primary",
+        "displayName": "Azul Aconquija"
+      },
+      "ocre-amaicha": {
+        "role": "primary",
+        "displayName": "Ocre de Amaicha"
+      },
+      "rosa-cafayate": {
+        "role": "primary",
+        "displayName": "Rosa Cafayate"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Tesis de página y nombres de obra."
+      },
+      "heading": {
+        "displayName": "Título",
+        "purpose": "Títulos de sección."
+      },
+      "subheading": {
+        "displayName": "Subtítulo",
+        "purpose": "Nombres en listas y pasos."
+      },
+      "lead": {
+        "displayName": "Bajada",
+        "purpose": "Bajadas y textos de entrada."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Texto corrido."
+      },
+      "meta": {
+        "displayName": "Dato",
+        "purpose": "Datos, fechas, superficies y pigmentos."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-tierra",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Apertura de franjas, cambios de color y revelado por estratos."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "52rem"
+      },
+      {
+        "name": "desktop",
+        "value": "60rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de cada sección.",
+      "html": "<a class=\"b\" href=\"#\">Consultar por un proyecto</a>",
+      "css": ".b{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:2px solid #1b1a18;background:#1b1a18;color:#ecede9;font:650 15px/1 'Archivo Variable',sans-serif;font-stretch:112%;text-decoration:none}.b:hover{background:transparent;color:#1b1a18}.b:focus-visible{outline:2px solid #1b1a18;outline-offset:3px}"
+    },
+    {
+      "name": "Botón de borde",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Acción secundaria.",
+      "html": "<a class=\"b\" href=\"#\">WhatsApp</a>",
+      "css": ".b{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:2px solid #1b1a18;background:transparent;color:#1b1a18;font:650 15px/1 'Archivo Variable',sans-serif;text-decoration:none}.b:hover{background:#1b1a18;color:#ecede9}.b:focus-visible{outline:2px solid #1b1a18;outline-offset:3px}"
+    },
+    {
+      "name": "Chip de filtro",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filtro y vista del portfolio.",
+      "html": "<button class=\"c\" aria-pressed=\"true\">Todas 6</button><button class=\"c\" aria-pressed=\"false\">Vivienda 3</button>",
+      "css": ".c{min-height:44px;padding:0 16px;border:1.5px solid #1b1a18;background:transparent;color:#1b1a18;font:600 14px 'Archivo Variable',sans-serif;margin-right:8px}.c:hover{background:#e1e3dd}.c[aria-pressed=true]{background:#1b1a18;color:#ecede9}.c:focus-visible{outline:2px solid #1b1a18;outline-offset:3px}"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campos del formulario de consulta.",
+      "html": "<input class=\"i\" placeholder=\"Por ejemplo: Yerba Buena\">",
+      "css": ".i{min-height:48px;padding:12px;border:0;border-bottom:2px solid #1b1a18;background:#e1e3dd;color:#1b1a18;font:400 17px 'Archivo Variable',sans-serif}.i:focus-visible{outline:2px solid #1b1a18;outline-offset:2px}"
+    },
+    {
+      "name": "Ficha de pigmento",
+      "kind": "custom",
+      "description": "Muestra con anillo, nombre y origen de la tierra de cada obra.",
+      "html": "<div class=\"f\"><span class=\"s\"></span><div><b>Óxido de quebrada</b><small>Arcilla cocida, pie del San Javier</small></div></div>",
+      "css": ".f{display:flex;gap:16px;align-items:center;padding:16px;background:#8b2e1b;color:#ecede9;font-family:'Archivo Variable',sans-serif}.s{width:64px;height:64px;background:#8b2e1b;box-shadow:0 0 0 4px #8b2e1b,0 0 0 5px #ecede9}.f b{display:block;font-weight:700}.f small{font-size:13px}"
+    },
+    {
+      "name": "Fila de obra",
+      "kind": "custom",
+      "description": "Fila de índice que se pinta con el pigmento de la obra.",
+      "html": "<a class=\"r\" href=\"#\"><b>Casa Galería</b><span>Yerba Buena</span><span>2023</span></a>",
+      "css": ".r{display:grid;grid-template-columns:2fr 1fr 4rem;gap:16px;padding:20px 8px;border-bottom:1px solid #b9bab4;color:#1b1a18;text-decoration:none;font-family:'Archivo Variable',sans-serif;transition:background-color .36s cubic-bezier(.16,1,.3,1),color .36s}.r:hover,.r:focus-visible{background:#8b2e1b;color:#ecede9}.r b{font-size:22px;font-stretch:112%}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La carta de tierras",
+    "overview": "Cada obra trae el color de la tierra de su lugar y el sitio entero es una carta de pigmentos: campos planos de color que ocupan regiones completas, sobre cal fría y basalto. Las obras mandan desde la primera pantalla; la interfaz se corre.",
+    "keyCharacteristics": [
+      "Campos de pigmento a pantalla completa, nunca acentos sueltos.",
+      "Una sola familia tipográfica; el ancho variable separa voces (expandida para títulos, normal para leer).",
+      "Sin sombras ni esquinas redondeadas: superficies planas, bordes de 1,5 a 2 px y líneas de suelo gruesas.",
+      "Fichas técnicas con nombre de pigmento, origen y coordenadas, como una etiqueta de muestra."
+    ],
+    "rules": [
+      {
+        "name": "The Earth Field Rule",
+        "body": "Un pigmento siempre cubre una región entera (sección, franja, página de obra); nunca se usa como color de un botón o un ícono sobre fondo neutro.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Pair Rule",
+        "body": "Cada pigmento tiene su tinta fija: cal sobre óxido, yunga y Aconquija; basalto sobre Tafí, ocre y rosa. El texto secundario se mezcla menos sobre los pigmentos claros para sostener AA.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do usar el pigmento de cada obra para su página, su franja y su ficha.",
+      "Do mostrar las obras en la primera pantalla de cada página de portfolio.",
+      "Do etiquetar el contenido como demostración mientras no haya material real."
+    ],
+    "donts": [
+      "Don't usar sombras, degradés, vidrio ni esquinas redondeadas.",
+      "Don't poner etiquetas pequeñas encima de los títulos.",
+      "Don't usar un pigmento como acento sobre fondo neutro."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "4f882dcc42d04084416f4f9ff335b9b83417ba2baa019ec17ee53edc97936431"
+  }
+}

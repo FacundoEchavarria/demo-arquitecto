@@ -97,9 +97,8 @@ const mensaje = encodeURIComponent(`Hola, vi la ${obra.nombre} en su web y quier
 
     <nav class="superficie siguiente" data-pigmento={siguiente.pigmento} data-tinta={ps.tinta} aria-label="Siguiente obra">
       <a class="wrap siguiente__link" href={`/obras/${siguiente.slug}/`}>
-        <span class="meta">Siguiente obra · {ps.nombre}</span>
         <span class="display siguiente__tit">{siguiente.nombre}</span>
-        <span class="siguiente__lugar">{siguiente.lugar} <Flecha size={22} /></span>
+        <span class="siguiente__lugar">Siguiente obra · {siguiente.lugar} <Flecha size={22} /></span>
       </a>
     </nav>
   </article>
