@@ -318,7 +318,7 @@ textarea {
   margin-right: 0.28em;
   vertical-align: 0.02em;
   background: var(--c);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--basalto) 25%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 55%, transparent);
 }
 
 /* Revelado por estratos: la foto aparece de abajo hacia arriba al entrar en pantalla.
