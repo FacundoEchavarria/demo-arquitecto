@@ -23,7 +23,11 @@ npm run build    # genera dist/
 
 ## Publicar
 
-Es un sitio estático: sirve Cloudflare Pages (comando `npm run build`, carpeta `dist`), Netlify, Vercel o cualquier hosting.
+Preview: https://demo-arquitecto.facundoechavarria.workers.dev
+
+Cada push a `main` dispara la acción `Publicar preview`, que compila el sitio y lo deja en la rama `publicado`. Un Worker de Cloudflare (`demo-arquitecto`, plan gratis) sirve esa rama; los cambios se ven en unos 5 minutos.
+
+Como es un sitio estático, también sirve en Cloudflare Pages (comando `npm run build`, carpeta `dist`), Netlify o cualquier hosting.
 
 ## Dónde se cambia el contenido
 
