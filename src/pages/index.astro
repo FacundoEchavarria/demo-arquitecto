@@ -215,7 +215,6 @@ const pasos = [
   }
   .franja__datos {
     grid-column: 1;
-    opacity: 0.86;
   }
   .franja__pigmento {
     grid-column: 2;
@@ -225,6 +224,8 @@ const pasos = [
   .franja.is-open .franja__foto {
     display: block;
     aspect-ratio: 4 / 3;
+    margin: var(--s-3) var(--s-3) 0;
+    overflow: hidden;
   }
   .franja__foto :global(img) {
     width: 100%;
@@ -265,27 +266,49 @@ const pasos = [
     .franja__foto :global(img) {
       position: absolute;
       inset: 0;
-      opacity: 0;
       transform: scale(1.06);
+      filter: grayscale(1) contrast(1.08);
       transition:
-        opacity 600ms var(--ease),
+        filter 700ms var(--ease),
         transform 1200ms var(--ease);
+    }
+    /* Cerrada, la foto se tiñe con el pigmento de su obra; abierta, se ve a color. */
+    .franja__foto::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      mix-blend-mode: color;
+      transition: opacity 700ms var(--ease);
     }
     .franja:hover .franja__foto :global(img),
     .franja:focus-within .franja__foto :global(img),
     .franja.is-open .franja__foto :global(img) {
-      opacity: 1;
+      filter: none;
       transform: none;
+    }
+    .franja:hover .franja__foto::after,
+    .franja:focus-within .franja__foto::after,
+    .franja.is-open .franja__foto::after {
+      opacity: 0;
     }
     .carta:has(.franja:hover) .franja.is-open:not(:hover) .franja__foto :global(img),
     .carta:has(.franja:focus-within) .franja.is-open:not(:focus-within) .franja__foto :global(img) {
-      opacity: 0;
+      filter: grayscale(1) contrast(1.08);
+      transform: scale(1.06);
+    }
+    .carta:has(.franja:hover) .franja.is-open:not(:hover) .franja__foto::after,
+    .carta:has(.franja:focus-within) .franja.is-open:not(:focus-within) .franja__foto::after {
+      opacity: 1;
     }
     .franja__vertical {
       display: block;
       position: absolute;
       left: 50%;
       bottom: var(--s-5);
+      z-index: 2;
+      padding: var(--s-3) var(--s-1);
+      background: var(--bg);
       writing-mode: vertical-rl;
       transform: translateX(-50%) rotate(180deg);
       white-space: nowrap;

@@ -17,8 +17,7 @@
   /* Color de la superficie actual: cada sección lo redefine. */
   --bg: var(--cal);
   --ink: var(--basalto);
-  --ink-soft: color-mix(in oklab, var(--ink) 74%, var(--bg));
-  --line: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --soft-mix: 74%;
 
   --font: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
 
@@ -59,6 +58,21 @@
 [data-pigmento='cal'] { --bg: var(--cal); --ink: var(--basalto); }
 [data-tinta='cal'] { --ink: var(--cal); }
 [data-tinta='basalto'] { --ink: var(--basalto); }
+
+/* El texto secundario se mezcla con el fondo de cada superficie, no con el de la raíz.
+   Sobre los pigmentos más claros se mezcla menos para no bajar del contraste AA. */
+[data-pigmento='oxido'],
+[data-pigmento='aconquija'],
+[data-pigmento='rosa'] { --soft-mix: 86%; }
+[data-pigmento='tafi'],
+[data-pigmento='ocre'] { --soft-mix: 100%; }
+
+:root,
+[data-pigmento],
+[data-tinta] {
+  --ink-soft: color-mix(in oklab, var(--ink) var(--soft-mix), var(--bg));
+  --line: color-mix(in oklab, var(--ink) 24%, var(--bg));
+}
 
 .superficie {
   background-color: var(--bg);
