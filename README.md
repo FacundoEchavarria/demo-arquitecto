@@ -19,13 +19,14 @@ Cada obra trae el color de la tierra de su lugar (piedra de Tafí, ladrillo de L
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # genera dist/
+npm run check    # revisa tipos y plantillas
 ```
 
 ## Publicar
 
 Preview: https://demo-arquitecto.facundoechavarria.workers.dev
 
-Cada push a `main` dispara la acción `Publicar preview`, que compila el sitio y lo deja en la rama `publicado`. Un Worker de Cloudflare (`demo-arquitecto`, plan gratis) sirve esa rama; los cambios se ven en unos 5 minutos.
+Cada push a `main` dispara la acción `Publicar preview`, que compila el sitio y lo deja en la rama `publicado`. Un Worker de Cloudflare (`demo-arquitecto`, plan gratis, código en `worker/worker.js`) sirve esa rama; los cambios se ven en unos 5 minutos. El repo tiene que seguir público para que el Worker pueda leer la rama.
 
 Como es un sitio estático, también sirve en Cloudflare Pages (comando `npm run build`, carpeta `dist`), Netlify o cualquier hosting.
 

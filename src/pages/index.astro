@@ -36,7 +36,7 @@ const pasos = [
           <li class:list={['franja', 'superficie', { 'is-open': i === 0 }]} data-pigmento={o.pigmento} data-tinta={p.tinta} style={`--i:${i}`}>
             <a href={`/obras/${o.slug}/`} class="franja__link">
               <span class="franja__foto">
-                <Foto id={o.fotos[0].id} alt="" ratio={3 / 4} sizes="(min-width: 60rem) 45vw, 100vw" priority={i < 2} vt={`foto-${o.slug}`} />
+                <Foto id={o.fotos[0].id} alt="" ratio={3 / 4} sizes="(min-width: 60rem) 45vw, 100vw" priority={i === 0} vt={`foto-${o.slug}`} />
               </span>
               <span class="franja__vertical meta" aria-hidden="true">{o.nombre}</span>
               <span class="franja__info">

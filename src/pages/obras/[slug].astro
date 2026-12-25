@@ -21,7 +21,7 @@ const { obra, siguiente } = Astro.props;
 const p = pigmentos[obra.pigmento];
 const ps = pigmentos[siguiente.pigmento];
 const [portada, ...resto] = obra.fotos;
-const mensaje = encodeURIComponent(`Hola, vi la ${obra.nombre} en su web y quiero consultar por un proyecto parecido.`);
+const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y quiero consultar por un proyecto parecido.`);
 ---
 <Base
   title={obra.nombre}

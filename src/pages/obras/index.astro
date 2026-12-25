@@ -63,6 +63,12 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
         );
       })}
     </ul>
+    <script is:inline>
+      try {
+        var v = localStorage.getItem('cardon-vista');
+        if (v === 'indice') document.querySelector('[data-lista]').dataset.modo = 'indice';
+      } catch (e) {}
+    </script>
     <p class="vacio" data-vacio hidden>No hay obras de ese tipo todavía. <button type="button" class="enlace-btn" data-reset>Ver todas</button></p>
   </section>
 </Base>
