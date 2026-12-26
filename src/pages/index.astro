@@ -4,7 +4,6 @@ import Foto from '../components/Foto.astro';
 import Flecha from '../components/Flecha.astro';
 import { obras, estudioFotos, contacto } from '../data/obras';
 import { pigmentos } from '../data/pigmentos';
-import { unsplash } from '../lib/img';
 
 const pasos = [
   { nombre: 'Visita al terreno', tiempo: '1 a 2 semanas', texto: 'Caminamos el lote con ustedes, medimos el sol y el viento, y miramos qué hay cerca para construir: piedra, ladrillo, madera, mano de obra.' },
@@ -17,8 +16,7 @@ const pasos = [
   title="Cardón"
   description="Cardón es un taller de arquitectura de Yerba Buena, Tucumán. Casas, reformas y edificios chicos pensados para el clima y los materiales del noroeste. Sitio de demostración."
   pigmento="cal"
-  image={unsplash(obras[0].fotos[0].id, 1200, 1200 / 630)}
->
+  >
   <!-- Primera pantalla: la carta de tierras -->
   <section class="inicio" aria-labelledby="titulo">
     <div class="wrap inicio__cab">
@@ -36,7 +34,7 @@ const pasos = [
           <li class:list={['franja', 'superficie', { 'is-open': i === 0 }]} data-pigmento={o.pigmento} data-tinta={p.tinta} style={`--i:${i}`}>
             <a href={`/obras/${o.slug}/`} class="franja__link">
               <span class="franja__foto">
-                <Foto id={o.fotos[0].id} alt="" ratio={3 / 4} sizes="(min-width: 60rem) 45vw, 100vw" priority={i === 0} vt={`foto-${o.slug}`} />
+                <Foto id={o.fotos[0].id} alt="" ratio={3 / 2} foco={o.fotos[0].foco} sizes={i === 0 ? '(min-width: 60rem) 52vw, 100vw' : '(min-width: 60rem) 52vw, 7rem'} priority={i === 0} vt={`foto-${o.slug}`} />
               </span>
               <span class="franja__vertical meta" aria-hidden="true">{o.nombre}</span>
               <span class="franja__info">
@@ -62,7 +60,7 @@ const pasos = [
       <h2 id="idea-tit" class="h2 idea__tit">Antes de dibujar, juntamos tierra.</h2>
       <div class="idea__texto">
         <p class="lead">
-          Cada obra empieza con una visita al terreno y una bolsa de tierra. De ahí sale el color de la carta: el
+          Cada obra empieza con una visita al terreno y una bolsa de tierra. De ahí sale el color de la carta: el{' '}
           <span class="pig"><span class="muestra" style={`--c:${pigmentos.tafi.color}`} />gris de la piedra de Tafí</span>,
           el <span class="pig"><span class="muestra" style={`--c:${pigmentos.oxido.color}`} />óxido del ladrillo de Lules</span>,
           el <span class="pig"><span class="muestra" style={`--c:${pigmentos.yunga.color}`} />verde húmedo de la yunga</span>.
@@ -89,10 +87,12 @@ const pasos = [
             <li class="fila superficie" data-pigmento={o.pigmento} data-tinta={p.tinta}>
               <a href={`/obras/${o.slug}/`} class="fila__link">
                 <span class="fila__nombre h3">{o.nombre}</span>
-                <span class="fila__dato">{o.lugar}</span>
-                <span class="fila__dato">{o.tipo}</span>
-                <span class="fila__dato num">{o.superficie.toLocaleString('es-AR')} m²</span>
-                <span class="fila__dato num">{o.estado === 'En obra' ? 'En obra' : o.anio}</span>
+                <span class="fila__datos">
+                  <span>{o.lugar}</span>
+                  <span>{o.tipo}</span>
+                  <span class="num">{o.superficie.toLocaleString('es-AR')} m²</span>
+                  <span class="num">{o.estado === 'En obra' ? 'En obra' : o.anio}</span>
+                </span>
                 <span class="fila__ver" aria-hidden="true"><Flecha /></span>
               </a>
             </li>
@@ -124,7 +124,7 @@ const pasos = [
   <section class="seccion estudio" aria-labelledby="estudio-tit">
     <div class="wrap estudio__in">
       <figure class="estudio__foto estudio__foto--a">
-        <Foto class="estrato" id={estudioFotos[0].id} alt={estudioFotos[0].alt} ratio={4 / 5} sizes="(min-width: 60rem) 34vw, 90vw" />
+        <Foto class="estrato" id={estudioFotos[0].id} alt={estudioFotos[0].alt} ratio={4 / 5} foco={estudioFotos[0].foco} sizes="(min-width: 60rem) 34vw, 90vw" />
       </figure>
       <div class="estudio__texto">
         <h2 id="estudio-tit" class="h2">Un taller chico, con maquetas en la mesa.</h2>
@@ -148,7 +148,7 @@ const pasos = [
         <p class="lead">Mandanos dónde está, qué te imaginás y para cuándo. Te respondemos en el día.</p>
         <div class="cierre__botones">
           <a class="boton boton--lleno" href="/contacto/">Escribir la consulta <Flecha /></a>
-          <a class="boton" href={`https://wa.me/${contacto.whatsapp}`}>WhatsApp</a>
+          {!contacto.demo && <a class="boton" href={`https://wa.me/${contacto.whatsapp}`}>WhatsApp</a>}
         </div>
       </div>
     </div>
@@ -198,7 +198,29 @@ const pasos = [
     height: 100%;
   }
   .franja__foto {
-    display: none;
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  /* Cerrada, la foto se tiñe con el pigmento de su obra; abierta, se ve a color. */
+  .franja__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.08);
+  }
+  .franja__foto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    mix-blend-mode: color;
+  }
+  .franja.is-open .franja__foto :global(img) {
+    filter: none;
+  }
+  .franja.is-open .franja__foto::after {
+    opacity: 0;
   }
   .franja__link:focus-visible {
     outline-offset: -5px;
@@ -240,15 +262,32 @@ const pasos = [
     align-self: center;
   }
   .franja.is-open .franja__foto {
-    display: block;
     aspect-ratio: 4 / 3;
     margin: var(--s-3) var(--s-3) 0;
-    overflow: hidden;
   }
-  .franja__foto :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  /* En el celular cada estrato cerrado lleva un recorte de su obra al borde derecho. */
+  @media (max-width: 59.99rem) {
+    .franja:not(.is-open) .franja__link {
+      grid-template-columns: minmax(0, 1fr) clamp(6rem, 28vw, 14rem);
+      min-height: 5.75rem;
+    }
+    .franja:not(.is-open) .franja__foto {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .franja:not(.is-open) .franja__foto :global(img) {
+      position: absolute;
+      inset: 0;
+    }
+    .franja:not(.is-open) .franja__info {
+      grid-column: 1;
+      grid-row: 1;
+      grid-template-columns: 1fr;
+      align-content: center;
+    }
+    .franja:not(.is-open) .franja__pigmento {
+      display: none;
+    }
   }
 
   @media (min-width: 60rem) {
@@ -276,29 +315,19 @@ const pasos = [
     }
     .franja__foto,
     .franja.is-open .franja__foto {
-      display: block;
-      position: relative;
       min-height: 0;
       aspect-ratio: auto;
       margin: var(--s-3) var(--s-3) 0;
-      overflow: hidden;
     }
     .franja__foto :global(img) {
       position: absolute;
       inset: 0;
       transform: scale(1.06);
-      filter: grayscale(1) contrast(1.08);
       transition:
         filter 700ms var(--ease),
         transform 1200ms var(--ease);
     }
-    /* Cerrada, la foto se tiñe con el pigmento de su obra; abierta, se ve a color. */
     .franja__foto::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--bg);
-      mix-blend-mode: color;
       transition: opacity 700ms var(--ease);
     }
     .franja:hover .franja__foto :global(img),
@@ -390,8 +419,8 @@ const pasos = [
   .idea__texto .lead {
     max-width: 40ch;
   }
-  .pig {
-    white-space: nowrap;
+  .pig .muestra {
+    margin-left: 0.1em;
   }
   .idea__sub {
     max-width: 56ch;
@@ -444,11 +473,11 @@ const pasos = [
     padding: var(--s-4) var(--s-2);
     text-decoration: none;
   }
-  .fila__dato {
+  .fila__datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
     font-size: 0.9375rem;
-  }
-  .fila__dato:nth-of-type(n + 2) {
-    display: none;
   }
   .fila__ver {
     grid-row: 1 / span 2;
@@ -459,20 +488,26 @@ const pasos = [
   .fila:hover .fila__ver {
     transform: translateX(4px);
   }
+  /* En el celular el lugar ya se leyó en la carta: acá quedan tipo, superficie y año. */
+  @media (max-width: 51.99rem) {
+    .fila__datos > :first-child {
+      display: none;
+    }
+  }
   @media (min-width: 52rem) {
     .fila__link {
       grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) 6rem 5rem 2rem;
       padding-block: var(--s-5);
     }
-    .fila__dato:nth-of-type(n + 2) {
-      display: block;
+    .fila__datos {
+      display: contents;
     }
     .fila__ver {
       grid-row: auto;
       grid-column: auto;
       justify-self: end;
     }
-    .fila__dato.num {
+    .fila__datos .num {
       text-align: right;
     }
   }
@@ -544,6 +579,7 @@ const pasos = [
   /* ---------- Estudio ---------- */
   .estudio__in {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
     align-items: center;
   }

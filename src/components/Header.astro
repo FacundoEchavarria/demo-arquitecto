@@ -25,12 +25,43 @@ const links = [
   </div>
 </header>
 
+<script>
+  let ultimo = 0;
+  let pendiente = false;
+  const medir = () => {
+    pendiente = false;
+    const y = Math.max(0, window.scrollY);
+    if (Math.abs(y - ultimo) < 8) return;
+    const raiz = document.documentElement;
+    if (y > ultimo && y > 160) raiz.dataset.cabecera = 'oculta';
+    else delete raiz.dataset.cabecera;
+    ultimo = y;
+  };
+  addEventListener('scroll', () => {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(medir);
+  }, { passive: true });
+  document.addEventListener('astro:page-load', () => { ultimo = window.scrollY; });
+</script>
+
 <style>
+  /* Queda a mano: se esconde al bajar y vuelve apenas se sube. */
   .cabecera {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 20;
+    transition: transform 320ms var(--ease);
     background: var(--bg);
     color: var(--ink);
+  }
+  :global(html[data-cabecera='oculta']) .cabecera:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cabecera {
+      transition: none;
+    }
   }
   .cabecera__in {
     display: flex;

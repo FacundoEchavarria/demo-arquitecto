@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Foto from '../../components/Foto.astro';
 import Flecha from '../../components/Flecha.astro';
-import { obras, tipos } from '../../data/obras';
+import { obras, tipos, aSlug } from '../../data/obras';
 import { pigmentos } from '../../data/pigmentos';
 
 const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
@@ -13,11 +13,11 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     <p class="lead">Seis obras entre el monte, el valle y la ciudad. Cada una con el color de su tierra.</p>
   </section>
 
-  <div class="wrap controles" data-controles hidden>
+  <div class="wrap controles" data-controles>
     <div class="filtros" role="group" aria-label="Filtrar por tipo">
       <button type="button" class="chip" aria-pressed="true" data-filtro="todas">Todas <span class="num">{obras.length}</span></button>
       {tipos.map((t) => (
-        <button type="button" class="chip" aria-pressed="false" data-filtro={t}>
+        <button type="button" class="chip" aria-pressed="false" data-filtro={aSlug(t)} data-nombre={t.toLowerCase()}>
           {t} <span class="num">{conteo(t)}</span>
         </button>
       ))}
@@ -28,6 +28,8 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     </div>
   </div>
 
+  <noscript><style is:inline>[data-controles] { display: none !important; }</style></noscript>
+
   <p class="wrap meta estado" aria-live="polite" data-estado></p>
 
   <section class="wrap" aria-label="Lista de obras">
@@ -35,28 +37,29 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
       {obras.map((o, i) => {
         const p = pigmentos[o.pigmento];
         return (
-          <li class="obra" data-tipo={o.tipo}>
+          <li class="obra" data-tipo={aSlug(o.tipo)}>
             <a href={`/obras/${o.slug}/`} class="obra__link">
-              <span class="obra__foto superficie" data-pigmento={o.pigmento}>
+              <div class="obra__foto superficie" data-pigmento={o.pigmento}>
                 <Foto
                   id={o.fotos[0].id}
                   alt=""
-                  ratio={i % 3 === 0 ? 4 / 5 : 5 / 4}
-                  sizes="(min-width: 60rem) 45vw, 100vw"
+                  ratio={i % 4 < 2 ? 4 / 3 : 1}
+                  foco={o.fotos[0].foco}
+                  sizes="(min-width: 52rem) 45vw, 100vw"
                   priority={i < 2}
                   vt={`foto-${o.slug}`}
                 />
-              </span>
-              <span class="obra__txt">
-                <span class="h3 obra__nombre">{o.nombre}</span>
-                <span class="obra__datos">
+              </div>
+              <div class="obra__txt">
+                <h2 class="h3 obra__nombre">{o.nombre}</h2>
+                <p class="obra__datos">
                   <span>{o.lugar}</span>
                   <span>{o.tipo}</span>
                   <span class="num">{o.superficie.toLocaleString('es-AR')} m²</span>
                   <span class="num">{o.estado === 'En obra' ? 'En obra' : o.anio}</span>
-                </span>
-                <span class="meta obra__pig"><span class="muestra" style={`--c:${p.color}`} />{p.nombre}</span>
-              </span>
+                </p>
+                <p class="meta obra__pig"><span class="muestra" style={`--c:${p.color}`} />{p.nombre}</p>
+              </div>
               <span class="obra__ver" aria-hidden="true"><Flecha /></span>
             </a>
           </li>
@@ -78,7 +81,6 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     const lista = document.querySelector<HTMLElement>('[data-lista]');
     const controles = document.querySelector<HTMLElement>('[data-controles]');
     if (!lista || !controles) return;
-    controles.hidden = false;
     const estado = document.querySelector<HTMLElement>('[data-estado]')!;
     const vacio = document.querySelector<HTMLElement>('[data-vacio]')!;
     const items = [...lista.querySelectorAll<HTMLElement>('.obra')];
@@ -86,6 +88,7 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     const vistas = [...controles.querySelectorAll<HTMLButtonElement>('[data-vista]')];
 
     const aplicar = (f: string) => {
+      const activo = filtros.find((b) => b.dataset.filtro === f);
       let n = 0;
       items.forEach((it) => {
         const ok = f === 'todas' || it.dataset.tipo === f;
@@ -94,11 +97,19 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
       });
       filtros.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === f)));
       vacio.hidden = n > 0;
-      estado.textContent = f === 'todas' ? '' : `${n} ${n === 1 ? 'obra' : 'obras'} de ${f.toLowerCase()}`;
+      estado.textContent = f === 'todas' ? '' : `${n} ${n === 1 ? 'obra' : 'obras'} de ${activo?.dataset.nombre ?? f}`;
+    };
+    // El filtro queda en la dirección: se puede compartir y sigue puesto al volver de una obra.
+    const recordar = (f: string) => {
+      const url = new URL(location.href);
+      if (f === 'todas') url.searchParams.delete('tipo');
+      else url.searchParams.set('tipo', f);
+      history.replaceState(history.state, '', url);
     };
     // Al filtrar, cada obra se acomoda en su nuevo lugar en vez de saltar.
     // Los nombres de transición se ponen solo durante el filtro para no interferir con la navegación.
     const filtrar = (f: string) => {
+      recordar(f);
       const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
       if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return aplicar(f);
       items.forEach((it, i) => it.style.setProperty('view-transition-name', `obra-${i}`));
@@ -111,6 +122,9 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     };
     filtros.forEach((b) => b.addEventListener('click', () => filtrar(b.dataset.filtro!)));
     document.querySelector('[data-reset]')?.addEventListener('click', () => filtrar('todas'));
+
+    const pedido = new URLSearchParams(location.search).get('tipo');
+    if (pedido && filtros.some((b) => b.dataset.filtro === pedido)) aplicar(pedido);
 
     const modo = (m: string) => {
       lista.dataset.modo = m;
@@ -137,11 +151,12 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--s-4);
-    padding-bottom: var(--s-4);
-    border-bottom: 2px solid var(--basalto);
   }
-  .controles[hidden] {
-    display: none;
+  .controles::after {
+    content: '';
+    flex: 0 0 100%;
+    height: 2px;
+    background: var(--basalto);
   }
   .filtros,
   .vista {
@@ -182,9 +197,10 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     color: var(--ink-soft);
   }
 
-  /* Grilla: dos columnas desfasadas, como fichas sobre una mesa */
+  /* Grilla: dos columnas desfasadas; cada par comparte proporción para no dejar huecos. */
   .obras {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-8) var(--s-6);
     padding-bottom: var(--s-9);
   }
@@ -226,7 +242,8 @@ const conteo = (t: string) => obras.filter((o) => o.tipo === t).length;
     .obras[data-modo='grilla'] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .obras[data-modo='grilla'] .obra:nth-child(even) {
+    /* Cuenta solo las visibles, así el desfase no se rompe al filtrar. */
+    .obras[data-modo='grilla'] .obra:nth-child(even of :not([hidden])) {
       margin-top: var(--s-10);
     }
   }
