@@ -30,7 +30,8 @@ const links = [
   let pendiente = false;
   const medir = () => {
     pendiente = false;
-    const y = Math.max(0, window.scrollY);
+    // En iPhone el rebote pasa los bordes de la página: sin este tope, la cabecera aparecería sola al llegar al final.
+    const y = Math.min(Math.max(0, window.scrollY), document.documentElement.scrollHeight - window.innerHeight);
     if (Math.abs(y - ultimo) < 8) return;
     const raiz = document.documentElement;
     if (y > ultimo && y > 160) raiz.dataset.cabecera = 'oculta';
@@ -74,6 +75,7 @@ const links = [
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
+    min-height: 2.75rem;
     text-decoration: none;
   }
   .logo__txt {
@@ -108,6 +110,9 @@ const links = [
   }
   /* En pantallas muy angostas queda solo el isotipo; el enlace conserva su nombre accesible. */
   @media (max-width: 23.5rem) {
+    .logo {
+      min-width: 2.75rem;
+    }
     .logo__txt {
       position: absolute;
       width: 1px;

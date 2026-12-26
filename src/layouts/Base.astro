@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { obras } from '../data/obras';
+import { contacto, obras } from '../data/obras';
 import { pigmentos, type PigmentoId } from '../data/pigmentos';
 import { unsplash } from '../lib/img';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
@@ -34,6 +34,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Sin esto, Safari en iPhone convierte el número ficticio en un enlace para llamar. */}
+    {contacto.demo && <meta name="format-detection" content="telephone=no" />}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
