@@ -32,7 +32,7 @@ Consultas por WhatsApp y mail (el emprendimiento prefiere relevar requisitos por
 ## Capabilities and Constraints
 
 - Portfolio de obras con filtro por tipo y vista grilla/índice, página por obra con ficha técnica.
-- Página del estudio, proceso de trabajo y contacto (formulario que arma un mensaje de WhatsApp, sin servidor).
+- Página del estudio, proceso de trabajo y contacto (formulario que arma un mensaje de WhatsApp, sin servidor; en la demo se muestra en la página en vez de enviarse).
 - Imágenes: fotos de Unsplash (licencia Unsplash) servidas desde su CDN; ninguna es de obras reales del estudio.
 - Nada de precios, premios ni clientes reales.
 

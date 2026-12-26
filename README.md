@@ -8,7 +8,7 @@ Cada obra trae el color de la tierra de su lugar (piedra de Tafí, ladrillo de L
 
 ## Stack
 
-- [Astro](https://astro.build) 7, salida 100 % estática, sin JS salvo el filtro de obras y el formulario.
+- [Astro](https://astro.build) 7, salida 100 % estática, sin JS salvo el filtro de obras, el formulario y la cabecera que se esconde al bajar.
 - Archivo Variable (ancho y peso variables) servida desde el propio sitio.
 - Fotos desde el CDN de Unsplash con `srcset` y `auto=format` (AVIF/WebP según el navegador).
 - Transiciones entre páginas con View Transitions (la foto de la obra viaja de la carta a su página).
@@ -32,11 +32,15 @@ Como es un sitio estático, también sirve en Cloudflare Pages (comando `npm run
 
 ## Dónde se cambia el contenido
 
-- `src/data/obras.ts`: obras, fotos, equipo y datos de contacto (el WhatsApp y el mail son de mentira).
+- `src/data/obras.ts`: obras, fotos, equipo y datos de contacto (el WhatsApp y el mail son de mentira). Cada foto puede llevar `foco` (qué parte no se puede perder al recortar) y `formato` (`ancha` o `vertical` en la galería).
 - `src/data/pigmentos.ts`: colores de cada obra.
 - `src/styles/global.css`: tokens de diseño.
 - `DESIGN.md` y `PRODUCT.md`: sistema visual y producto, para seguir trabajando con Impeccable.
 
+## Modo demo
+
+Con `contacto.demo: true`, el formulario muestra el mensaje armado en la misma página en vez de abrir WhatsApp, y el teléfono y el mail aparecen como texto. Así nadie termina en un número que no existe. Con `demo: false` vuelve a abrir WhatsApp y los enlaces se activan.
+
 ## Para un cliente real
 
-Reemplazar fotos, textos de obra, equipo, número de WhatsApp, mail, quitar `noindex` en `src/layouts/Base.astro` y el aviso de demo del pie.
+Poner `demo: false` en `contacto`, reemplazar fotos, textos de obra, equipo, número de WhatsApp, mail, quitar `noindex` en `src/layouts/Base.astro` y el aviso de demo del pie.

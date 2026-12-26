@@ -140,9 +140,11 @@ Rectángulos rectos en todo. La única forma dibujada es el isotipo del cardón,
 
 ## Components
 
-- **Carta de tierras:** seis franjas verticales de pigmento (en celular, estratos horizontales). La abierta muestra la foto a color; las cerradas, la foto teñida con su pigmento y el nombre en vertical.
+- **Carta de tierras:** seis franjas verticales de pigmento (en celular, estratos horizontales con un recorte teñido de la obra al borde derecho). La abierta muestra la foto a color; las cerradas, la foto teñida con su pigmento y el nombre en vertical.
 - **Fila de obra:** fila de índice que se pinta con el pigmento de la obra al pasar el mouse o enfocarla.
 - **Ficha de obra:** muestra de pigmento con anillo, nombre y origen, seguida de una lista de datos con líneas finas.
+- **Galería de obra:** fotos anchas alternadas a un lado y al otro, y pares verticales desfasados. Cada foto declara su `formato` y, si hace falta, su `foco`.
+- **Cabecera:** fija; se esconde al bajar y vuelve al subir, con el pigmento de la página.
 - **Botón:** rectángulo con borde de 2px; lleno en basalto para la acción principal.
 - **Chip:** filtro y vista en obras; presionado se llena de basalto.
 
@@ -150,6 +152,7 @@ Rectángulos rectos en todo. La única forma dibujada es el isotipo del cardón,
 
 - Do usar el pigmento de cada obra para su página, su franja y su ficha.
 - Do mostrar las obras en la primera pantalla de cada página de portfolio.
+- Do elegir fotos que muestren el material y el lugar que cuenta el texto de la obra; mirarlas antes de publicarlas.
 - Do etiquetar el contenido como demostración mientras no haya material real.
 - Don't usar sombras, degradés, vidrio ni esquinas redondeadas.
 - Don't poner etiquetas pequeñas encima de los títulos.
