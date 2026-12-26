@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Foto from '../../components/Foto.astro';
 import Flecha from '../../components/Flecha.astro';
-import { obras, contacto, type Obra } from '../../data/obras';
+import { obras, enTitulo, type Obra } from '../../data/obras';
 import { pigmentos } from '../../data/pigmentos';
 import { unsplash } from '../../lib/img';
 
@@ -21,25 +21,31 @@ const { obra, siguiente } = Astro.props;
 const p = pigmentos[obra.pigmento];
 const ps = pigmentos[siguiente.pigmento];
 const [portada, ...resto] = obra.fotos;
-const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y quiero consultar por un proyecto parecido.`);
+// La galería alterna fotos anchas (a un lado y al otro) y pares verticales desfasados.
+const cuenta = { ancha: 0, vertical: 0 };
+const galeria = resto.map((f) => {
+  const formato = f.formato ?? 'vertical';
+  const lado = cuenta[formato]++ % 2 ? 'b' : 'a';
+  return { ...f, formato, lado };
+});
 ---
 <Base
   title={obra.nombre}
   description={`${obra.nombre}, ${obra.lugar}. ${obra.bajada} Obra ficticia de un sitio de demostración.`}
   pigmento={obra.pigmento}
   tinta={p.tinta}
-  image={unsplash(portada.id, 1200, 1200 / 630)}
+  image={unsplash(portada.id, 1200, 1200 / 630, portada.foco)}
 >
   <article>
     <header class="wrap cab">
       <a class="meta volver" href="/obras/"><span class="volver__f"><Flecha size={14} /></span> Todas las obras</a>
-      <h1 class="display cab__tit">{obra.nombre}</h1>
+      <h1 class="display cab__tit">{enTitulo(obra.nombre)}</h1>
       <p class="lead cab__bajada">{obra.bajada}</p>
     </header>
 
     <div class="wrap portada">
       <figure class="portada__foto">
-        <Foto id={portada.id} alt={portada.alt} ratio={3 / 2} sizes="(min-width: 60rem) 66vw, 100vw" priority vt={`foto-${obra.slug}`} />
+        <Foto id={portada.id} alt={portada.alt} ratio={3 / 2} foco={portada.foco} sizes="(min-width: 60rem) 66vw, 100vw" priority vt={`foto-${obra.slug}`} />
       </figure>
       <aside class="ficha" aria-label="Ficha técnica">
         <div class="ficha__muestra">
@@ -81,9 +87,9 @@ const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y 
       </div>
 
       <div class="wrap galeria">
-        {resto.map((f, i) => (
-          <figure class:list={['galeria__item', `galeria__item--${i % 3}`]}>
-            <Foto class="estrato" id={f.id} alt={f.alt} ratio={i % 3 === 0 ? 3 / 2 : 4 / 5} sizes={i % 3 === 0 ? '(min-width: 60rem) 80vw, 100vw' : '(min-width: 60rem) 40vw, 100vw'} />
+        {galeria.map((f) => (
+          <figure class:list={['galeria__item', `galeria__item--${f.formato}-${f.lado}`]}>
+            <Foto class="estrato" id={f.id} alt={f.alt} foco={f.foco} ratio={f.formato === 'ancha' ? 3 / 2 : 4 / 5} sizes={f.formato === 'ancha' ? '(min-width: 60rem) 80vw, 100vw' : '(min-width: 60rem) 40vw, 100vw'} />
             <figcaption class="meta">
               {f.pie ?? f.alt} <span class="credito">Foto: {f.autor} / Unsplash</span>
             </figcaption>
@@ -93,13 +99,13 @@ const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y 
 
       <div class="wrap consulta">
         <p class="h3">¿Querés algo parecido para tu terreno?</p>
-        <a class="boton boton--lleno" href={`https://wa.me/${contacto.whatsapp}?text=${mensaje}`}>Consultar por WhatsApp <Flecha /></a>
+        <a class="boton boton--lleno" href={`/contacto/?obra=${obra.slug}`}>Consultar por una obra así <Flecha /></a>
       </div>
     </section>
 
     <nav class="superficie siguiente" data-pigmento={siguiente.pigmento} data-tinta={ps.tinta} aria-label="Siguiente obra">
       <a class="wrap siguiente__link" href={`/obras/${siguiente.slug}/`}>
-        <span class="display siguiente__tit">{siguiente.nombre}</span>
+        <span class="display siguiente__tit">{enTitulo(siguiente.nombre)}</span>
         <span class="siguiente__lugar">Siguiente obra · {siguiente.lugar} <Flecha size={22} /></span>
       </a>
     </nav>
@@ -136,6 +142,7 @@ const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y 
 
   .portada {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
     padding-bottom: var(--s-8);
   }
@@ -146,7 +153,7 @@ const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y 
     }
     .ficha {
       position: sticky;
-      top: var(--s-5);
+      top: calc(var(--header-h) + var(--s-4));
     }
   }
   .portada__foto :global(img) {
@@ -246,6 +253,7 @@ const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y 
 
   .galeria {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-8) var(--s-6);
     margin-top: var(--s-9);
   }
@@ -253,13 +261,16 @@ const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y 
     .galeria {
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
-    .galeria__item--0 {
+    .galeria__item--ancha-a {
       grid-column: 1 / span 10;
     }
-    .galeria__item--1 {
+    .galeria__item--ancha-b {
+      grid-column: 3 / span 10;
+    }
+    .galeria__item--vertical-a {
       grid-column: 2 / span 5;
     }
-    .galeria__item--2 {
+    .galeria__item--vertical-b {
       grid-column: 8 / span 5;
       margin-top: var(--s-10);
     }
@@ -285,8 +296,12 @@ const mensaje = encodeURIComponent(`Hola, vi la obra ${obra.nombre} en su web y 
     justify-content: space-between;
     gap: var(--s-5);
     margin-top: var(--s-9);
-    padding-top: var(--s-6);
-    border-top: 2px solid var(--ink);
+  }
+  .consulta::before {
+    content: '';
+    flex: 0 0 100%;
+    height: 2px;
+    background: var(--ink);
   }
 
   .siguiente__link {

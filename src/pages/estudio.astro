@@ -2,13 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
 import Flecha from '../components/Flecha.astro';
-import { equipo, estudioFotos } from '../data/obras';
+import { equipo, estudioFotos, obras } from '../data/obras';
 import { pigmentos } from '../data/pigmentos';
 
+// Cada criterio se muestra con una foto de obra, enmarcada en su pigmento.
+const foto = (slug: string, i: number) => obras.find((o) => o.slug === slug)!.fotos[i];
 const criterios = [
-  { titulo: 'Sombra primero', texto: 'En el noroeste el problema es el calor más que el frío. Galerías, aleros, patios y celosías antes que aire acondicionado.', pig: pigmentos.oxido },
-  { titulo: 'Lo que hay cerca', texto: 'Piedra del terreno, ladrillo de horno de la zona, madera de aserraderos de la provincia. Menos flete y cuadrillas que conocen el material.', pig: pigmentos.tafi },
-  { titulo: 'Una sola mano', texto: 'La misma persona que dibuja la casa la dirige en obra. Nada se pierde entre el plano y el ladrillo.', pig: pigmentos.yunga },
+  { titulo: 'Sombra primero', texto: 'En el noroeste el problema es el calor más que el frío. Galerías, aleros, patios y celosías antes que aire acondicionado.', pig: pigmentos.oxido, foto: foto('casa-galeria', 3) },
+  { titulo: 'Lo que hay cerca', texto: 'Piedra del terreno, ladrillo de horno de la zona, madera de aserraderos de la provincia. Menos flete y cuadrillas que conocen el material.', pig: pigmentos.tafi, foto: foto('casa-pedregal', 3) },
+  { titulo: 'Una sola mano', texto: 'La misma persona que dibuja la casa la dirige en obra. Nada se pierde entre el plano y el ladrillo.', pig: pigmentos.aconquija, foto: foto('edificio-patio-norte', 1) },
 ];
 ---
 <Base title="Estudio" description="Quiénes somos y cómo trabajamos en Cardón, taller de arquitectura de Yerba Buena, Tucumán. Sitio de demostración." pigmento="cal">
@@ -21,8 +23,8 @@ const criterios = [
   </section>
 
   <div class="wrap fotos">
-    <figure class="fotos__a"><Foto class="estrato" id={estudioFotos[1].id} alt={estudioFotos[1].alt} ratio={3 / 2} sizes="(min-width: 60rem) 60vw, 100vw" priority /></figure>
-    <figure class="fotos__b"><Foto class="estrato" id={estudioFotos[0].id} alt={estudioFotos[0].alt} ratio={4 / 5} sizes="(min-width: 60rem) 30vw, 70vw" /></figure>
+    <figure class="fotos__a"><Foto class="estrato" id={estudioFotos[1].id} alt={estudioFotos[1].alt} ratio={3 / 2} foco={estudioFotos[1].foco} sizes="(min-width: 60rem) 60vw, 100vw" priority /></figure>
+    <figure class="fotos__b"><Foto class="estrato" id={estudioFotos[0].id} alt={estudioFotos[0].alt} ratio={4 / 5} foco={estudioFotos[0].foco} sizes="(min-width: 60rem) 30vw, 70vw" /></figure>
   </div>
 
   <section class="superficie seccion" data-pigmento="basalto" aria-labelledby="criterios">
@@ -31,7 +33,9 @@ const criterios = [
       <ul class="criterios">
         {criterios.map((c) => (
           <li class="criterio">
-            <span class="criterio__swatch" style={`--c:${c.pig.color}`} aria-hidden="true"></span>
+            <div class="criterio__foto" style={`--c:${c.pig.color}`}>
+              <Foto id={c.foto.id} alt={c.foto.alt} ratio={4 / 3} foco={c.foto.foco} sizes="(min-width: 52rem) 30vw, 100vw" />
+            </div>
             <h3 class="h3">{c.titulo}</h3>
             <p>{c.texto}</p>
           </li>
@@ -46,7 +50,7 @@ const criterios = [
       <ul class="equipo">
         {equipo.map((p) => (
           <li class="persona">
-            <p class="h3">{p.nombre}</p>
+            <h3 class="h3">{p.nombre}</h3>
             <p class="meta persona__rol">{p.rol}</p>
             <p class="persona__txt">{p.texto}</p>
           </li>
@@ -91,16 +95,17 @@ const criterios = [
   }
   .fotos {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-5);
     padding-bottom: var(--s-9);
   }
   @media (min-width: 52rem) {
     .fotos {
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       align-items: end;
     }
   }
-  .fotos img {
+  .fotos :global(img) {
     width: 100%;
   }
   .criterios__tit {
@@ -109,6 +114,7 @@ const criterios = [
   }
   .criterios {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-7) var(--s-6);
   }
   @media (min-width: 52rem) {
@@ -122,11 +128,13 @@ const criterios = [
     align-content: start;
     max-width: 40ch;
   }
-  .criterio__swatch {
-    width: 100%;
-    height: 7rem;
+  .criterio__foto {
+    padding: var(--s-3);
     margin-bottom: var(--s-3);
     background: var(--c);
+  }
+  .criterio__foto :global(img) {
+    width: 100%;
   }
   .equipo__in {
     display: grid;

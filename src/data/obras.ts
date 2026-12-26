@@ -11,6 +11,10 @@ export interface Foto {
   autor: string;
   rol: 'exterior' | 'interior' | 'detalle';
   pie?: string;
+  /** Cómo se muestra en la galería de la obra. Por defecto, vertical. */
+  formato?: 'ancha' | 'vertical';
+  /** Punto que no se puede perder al recortar, de 0 a 1 (x, y). Sin esto, el CDN elige solo. */
+  foco?: [number, number];
 }
 
 export interface Obra {
@@ -44,19 +48,19 @@ export const obras: Obra[] = [
     superficie: 186,
     estado: 'Construida',
     pigmento: 'tafi',
-    bajada: 'Muros de pirca con la piedra del propio terreno y una caja liviana que mira al valle.',
+    bajada: 'Cajas de hormigón apoyadas sobre muros de pirca, con la piedra del propio terreno.',
     lugarTexto:
       'Un faldeo a dos mil metros, con viento del oeste casi todas las tardes y heladas de mayo a septiembre. El terreno estaba cubierto de piedra suelta que había bajado de la ladera.',
     idea:
-      'Juntamos esa piedra y con ella levantamos muros bajos que cortan el viento y arman dos patios reparados. Encima apoyamos una caja de hormigón con una sola abertura grande hacia el valle, orientada al norte para ganar sol en invierno.',
+      'Juntamos esa piedra y con ella levantamos muros bajos que cortan el viento y arman dos patios reparados. Encima apoyamos las cajas de hormigón, con pocas aberturas y todas grandes hacia el norte, para ganar sol en invierno.',
     material:
       'La pirca se hizo con una cuadrilla del valle que sigue trabajando la piedra como hace cien años. El hormigón quedó visto por dentro y por fuera, y las carpinterías son de algarrobo.',
     materiales: ['Piedra del lugar', 'Hormigón visto', 'Algarrobo'],
     fotos: [
-      { id: '1520681902979-0784b03b638a', alt: 'Casa de hormigón marrón con cerros nublados detrás', autor: 'Vidar Nordli-Mathisen', rol: 'exterior' },
-      { id: '1720001855008-b30bd720cafc', alt: 'Casa sola en un paisaje seco con montañas al fondo', autor: 'Asher Pardey', rol: 'exterior', pie: 'El faldeo y el valle al norte.' },
-      { id: '1601993957728-1e56ab70c5a8', alt: 'Escalera de hormigón blanco que sube a un descanso con un jarrón', autor: 'Alesia Kazantceva', rol: 'interior', pie: 'La escalera que une los dos patios.' },
-      { id: '1779650073164-4818b97d7201', alt: 'Muro de piedra con sombras marcadas', autor: 'Alexey', rol: 'detalle', pie: 'Pirca a la tarde.' },
+      { id: '1782795799303-cf81a5d47c70', alt: 'Casa de cajas de hormigón sobre muros de piedra, con flores silvestres y un cerro verde detrás', autor: 'Lachlan Wang', rol: 'exterior', foco: [0.66, 0.5] },
+      { id: '1720001855008-b30bd720cafc', alt: 'Casa baja y alargada al pie de los cerros, con luz de última hora', autor: 'Asher Pardey', rol: 'exterior', formato: 'ancha', pie: 'La casa vista desde el bajo, a la última luz.' },
+      { id: '1601993957728-1e56ab70c5a8', alt: 'Escalera clara que sube hacia un muro liso', autor: 'Alesia Kazantceva', rol: 'interior', pie: 'La escalera que une los dos patios.' },
+      { id: '1779650073164-4818b97d7201', alt: 'Muro de piedra con sombras marcadas', autor: 'Alexey', rol: 'detalle', pie: 'La piedra a la tarde.' },
     ],
   },
   {
@@ -79,10 +83,10 @@ export const obras: Obra[] = [
       'Ladrillo visto de un horno de Lules, en muros dobles con cámara de aire. Donde hace falta que pase el aire, el mismo ladrillo se coloca salteado y arma una celosía.',
     materiales: ['Ladrillo visto', 'Losa de hormigón', 'Celosía de ladrillo'],
     fotos: [
-      { id: '1633354747567-e0682586f082', alt: 'Casa moderna con techo de pérgola y jardín al frente', autor: 'juan verdaguer aguerrebehere', rol: 'exterior' },
-      { id: '1724582586458-a51791349977', alt: 'Living moderno con un ventanal grande', autor: 'Prydumano Design', rol: 'interior', pie: 'El living se abre entero a la galería.' },
-      { id: '1522623925630-28071b794383', alt: 'Muro de ladrillo marrón', autor: 'Bernard Hermant', rol: 'detalle', pie: 'Ladrillo de Lules, junta rehundida.' },
-      { id: '1777209125602-f92cd1e3b060', alt: 'Pared de ladrillo con sombras de hojas', autor: 'Heng Chiu', rol: 'detalle', pie: 'La sombra del lapacho sobre la celosía.' },
+      { id: '1696237461860-630be53f179c', alt: 'Casa de ladrillo visto con aleros, sombrilla y un jardín en pendiente', autor: 'Bohdan Stocek', rol: 'exterior', foco: [0.52, 0.45] },
+      { id: '1724582586458-a51791349977', alt: 'Living en grises con un ventanal que da al jardín', autor: 'Prydumano Design', rol: 'interior', formato: 'ancha', pie: 'El living se abre al jardín.' },
+      { id: '1522623925630-28071b794383', alt: 'Encuentro de dos muros de ladrillo cortado por una sombra diagonal', autor: 'Bernard Hermant', rol: 'detalle', pie: 'Ladrillo de Lules.' },
+      { id: '1777209125602-f92cd1e3b060', alt: 'Celosía de ladrillos salteados con sombras de hojas', autor: 'Heng Chiu', rol: 'detalle', pie: 'La celosía: el mismo ladrillo, colocado salteado.' },
     ],
   },
   {
@@ -105,10 +109,9 @@ export const obras: Obra[] = [
       'Estructura de pino tratado, revestimiento de eucalipto que se va poniendo gris con los años y techo de chapa con aislación de lana de oveja.',
     materiales: ['Pino tratado', 'Eucalipto', 'Chapa'],
     fotos: [
-      { id: '1583138789007-daf8be3b54b9', alt: 'Casa de madera marrón entre árboles verdes', autor: 'Sorin Gheorghita', rol: 'exterior' },
-      { id: '1631756964162-25c8c07579b5', alt: 'Living con salamandra y un ventanal grande', autor: 'Hans', rol: 'interior', pie: 'La salamandra calienta toda la casa.' },
-      { id: '1714400766512-b0628cbc7c45', alt: 'Habitación con paredes y piso de madera', autor: 'Maria Krasnova', rol: 'interior' },
-      { id: '1651823130579-8b83410fbd95', alt: 'Ventana de madera en una pared de madera', autor: 'Matthew', rol: 'detalle', pie: 'Eucalipto sin tratar.' },
+      { id: '1595877244574-e90ce41ce089', alt: 'Casa de madera con balcón corrido entre árboles altos', autor: 'Josh Hild', rol: 'exterior', foco: [0.6, 0.5] },
+      { id: '1631756964162-25c8c07579b5', alt: 'Ambiente de madera con cocina, estufa y un ventanal al monte', autor: 'Hans', rol: 'interior', formato: 'ancha', pie: 'La estufa calienta toda la casa.' },
+      { id: '1651823130579-8b83410fbd95', alt: 'Ventana con postigos de madera abiertos hacia el bosque', autor: 'Matthew', rol: 'detalle', formato: 'ancha', pie: 'La ventana del dormitorio, al monte.' },
     ],
   },
   {
@@ -131,9 +134,9 @@ export const obras: Obra[] = [
       'Hormigón visto en la estructura, ladrillo en los cerramientos y barandas de hierro pintado. La obra avanza por el cuarto piso.',
     materiales: ['Hormigón visto', 'Ladrillo', 'Hierro'],
     fotos: [
-      { id: '1625390711106-3728815ebcd9', alt: 'Edificio de hormigón gris de día', autor: 'Ricardo Gomez Angel', rol: 'exterior' },
-      { id: '1785281571594-37797c0d2c3a', alt: 'Persona que camina por un patio sombreado rodeado de edificios', autor: 'Ali Abbas Kadhim', rol: 'exterior', pie: 'Así queremos que se use el patio.' },
-      { id: '1483366774565-c783b9f70e2c', alt: 'Edificio de hormigón visto desde abajo', autor: 'Kimon Maritz', rol: 'detalle', pie: 'Losas en voladizo sobre el patio.' },
+      { id: '1615461476249-718ef8bc369c', alt: 'Estructura de hormigón de un edificio en obra, con las losas a la vista', autor: 'Mathias Reding', rol: 'exterior', foco: [0.55, 0.45] },
+      { id: '1563166423-482a8c14b2d6', alt: 'Obrero con casco y arnés agachado sobre una losa, entre hierros verticales', autor: 'Ivan Henao', rol: 'exterior', formato: 'ancha', pie: 'La losa del cuarto piso, lista para seguir subiendo.' },
+      { id: '1625390711106-3728815ebcd9', alt: 'Paso cubierto de hormigón visto que abre a un patio con sol', autor: 'Ricardo Gomez Angel', rol: 'exterior', formato: 'ancha', pie: 'Referencia de proyecto: así entra el sol a un patio de hormigón.' },
     ],
   },
   {
@@ -151,14 +154,15 @@ export const obras: Obra[] = [
     lugarTexto:
       'Un valle seco con trescientos días de sol al año y veinte grados de diferencia entre el mediodía y la madrugada.',
     idea:
-      'Los muros de hormigón tienen cuarenta centímetros y se cargan de frío durante la noche; a la tarde todavía lo devuelven. Un único techo plano da sombra a la plaza de entrada, donde espera la gente antes de subir a los cerros.',
+      'Los muros de hormigón tienen cuarenta centímetros y se cargan de frío durante la noche; a la tarde todavía lo devuelven. El alero y los árboles dan sombra a la plaza de entrada, donde espera la gente antes de subir a los cerros.',
     material:
       'Hormigón con pigmento hecho con tierra del lugar, piso de laja y un cielorraso de cañizo que se teje a mano.',
     materiales: ['Hormigón pigmentado', 'Laja', 'Cañizo'],
     fotos: [
-      { id: '1730170787463-53a7074137fa', alt: 'Edificio de hormigón con una escalera que sube hacia la entrada', autor: 'Declan Sun', rol: 'exterior' },
-      { id: '1730170787456-1deb1ed7503f', alt: 'Estructura de hormigón con una ventana en el centro', autor: 'Declan Sun', rol: 'detalle', pie: 'Una sola ventana al cerro.' },
-      { id: '1730170787342-28825e03d9ae', alt: 'Foto en blanco y negro de un edificio de hormigón', autor: 'Declan Sun', rol: 'detalle' },
+      { id: '1611627386899-b2798f73e6cc', alt: 'Edificio de muros ocres con árboles y enredaderas frente a una plaza seca', autor: 'Joonyeop Baek', rol: 'exterior', foco: [0.5, 0.45] },
+      { id: '1766119608982-3f90367d0b2f', alt: 'Muros lisos color tierra que se cruzan contra el cielo', autor: 'Susan Q Yin', rol: 'exterior', formato: 'ancha', pie: 'Los muros del patio, al atardecer.' },
+      { id: '1792012568365-210cbabc91fd', alt: 'Escalera entre muros de hormigón ocre con una franja de sol', autor: 'Ryan Waldman', rol: 'interior', pie: 'La subida a la sala.' },
+      { id: '1779031241903-b074899648c4', alt: 'Ventana angosta en un muro grueso color tierra', autor: 'Imitat', rol: 'detalle', pie: 'Ventanas chicas, muros gruesos.' },
     ],
   },
   {
@@ -181,10 +185,9 @@ export const obras: Obra[] = [
       'Revoque a la cal en todos los muros viejos, mosaicos recuperados de la misma casa y una estructura liviana de hierro para la terraza.',
     materiales: ['Revoque a la cal', 'Mosaico calcáreo', 'Hierro'],
     fotos: [
-      { id: '1711873316332-acb6930211e1', alt: 'Pasillo blanco largo con una claraboya arriba', autor: 'Declan Sun', rol: 'interior' },
-      { id: '1792336455412-448bdbc39f9f', alt: 'Patio de ladrillo antiguo con arcos y columnas en luz cálida', autor: 'Leila Kazemi', rol: 'exterior', pie: 'Referencia de patio que usamos con los dueños.' },
-      { id: '1654722439127-0645ad92650b', alt: 'Escalera curva entre paredes blancas', autor: 'Lucas Calloch', rol: 'interior', pie: 'La escalera a la terraza.' },
-      { id: '1520529890308-f503006340b4', alt: 'Escalones de hormigón blanco', autor: 'Rubén García', rol: 'detalle' },
+      { id: '1636026093316-ae12fc4ebe64', alt: 'Patio de una casa antigua con muros blancos, macetas y una mesa con sillas de hierro', autor: 'Manuel Torres Garcia', rol: 'exterior', foco: [0.4, 0.5] },
+      { id: '1789261532388-7692bc0da051', alt: 'Galería antigua de techo alto con piso en damero', autor: 'Jonathan Phelps', rol: 'interior', foco: [0.5, 0.72], pie: 'Referencia de época para los pisos y los techos.' },
+      { id: '1676828372428-af50688e0950', alt: 'Puerta antigua de madera de dos hojas con banderola', autor: 'Trent Palmer', rol: 'detalle', pie: 'La puerta de calle, restaurada.' },
     ],
   },
 ];
@@ -198,17 +201,33 @@ export const equipo = [
   { nombre: 'Nicolás Paz', rol: 'Documentación y maquetas', texto: 'Planos, modelos 3D y las maquetas de cartón que siempre terminan en la mesa del cliente.' },
 ];
 
-export const estudioFotos = [
-  { id: '1653164494885-a8526f62678c', alt: 'Maqueta de una casa apoyada sobre un libro', autor: 'Fernando Andrade' },
-  { id: '1721244653757-b76cc4679dfb', alt: 'Planos de arquitectura con escaleras curvas', autor: 'Amsterdam City Archives' },
-  { id: '1772340163600-ae81082b02df', alt: 'Maqueta compleja de cartón y madera', autor: 'Osmany M Leyva Aldana' },
+export const estudioFotos: Pick<Foto, 'id' | 'alt' | 'autor' | 'foco'>[] = [
+  { id: '1653164494885-a8526f62678c', alt: 'Maqueta de madera de una casa con alero y una palmera', autor: 'Fernando Andrade', foco: [0.52, 0.5] },
+  { id: '1598368195835-91e67f80c9d7', alt: 'Manos que dibujan sobre planos en una mesa de madera', autor: 'Ryan Ancill', foco: [0.4, 0.62] },
+  { id: '1772340163600-ae81082b02df', alt: 'Maqueta de estudio de cartón y varillas de madera', autor: 'Osmany M Leyva Aldana' },
 ];
 
 export const contacto = {
-  // Datos de demostración: reemplazar por los del estudio real.
+  // En la demo nada sale del sitio: el formulario muestra el mensaje armado en vez de abrir WhatsApp.
+  // Para un estudio real: poner `demo: false` y reemplazar los datos de abajo.
+  demo: true,
   whatsapp: '5493810000000',
   whatsappVisible: '+54 9 381 000-0000',
   mail: 'hola@cardon.example',
   ciudad: 'Yerba Buena, Tucumán',
   horario: 'Lunes a viernes, de 8 a 17',
 };
+
+/** Texto para la URL: "Vivienda colectiva" pasa a "vivienda-colectiva". */
+export const aSlug = (t: string) => t.toLowerCase().replace(/\s+/g, '-');
+
+/** En títulos grandes, los artículos no quedan sueltos al final del renglón. */
+export const enTitulo = (t: string) => t.replace(/\b(El|los) /g, '$1\u00a0');
+
+/** Opciones del formulario, en palabras de quien consulta, y los tipos de obra que les corresponden. */
+export const consultas: { valor: string; frase: string; tipos: Tipo[] }[] = [
+  { valor: 'Casa nueva', frase: 'una casa nueva', tipos: ['Vivienda'] },
+  { valor: 'Reforma o ampliación', frase: 'una reforma o ampliación', tipos: ['Reforma'] },
+  { valor: 'Edificio', frase: 'un edificio', tipos: ['Vivienda colectiva'] },
+  { valor: 'Otra cosa', frase: 'un proyecto', tipos: ['Equipamiento'] },
+];
