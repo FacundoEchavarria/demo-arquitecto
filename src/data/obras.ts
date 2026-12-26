@@ -129,7 +129,7 @@ export const obras: Obra[] = [
     lugarTexto:
       'Un lote entre medianeras en el macrocentro, de diez metros de frente y sesenta de fondo, rodeado de edificios más altos que le quitan el sol.',
     idea:
-      'En lugar de llenar el lote, lo vaciamos en el medio: un patio de doce por doce con un lapacho reparte luz y aire. Todos los departamentos ventilan a dos frentes y ninguno da a un pozo de aire.',
+      'En lugar de llenar el lote, lo vaciamos en el medio: un patio de seis por doce con un lapacho reparte luz y aire. Todos los departamentos ventilan a dos frentes y ninguno da a un pozo de aire.',
     material:
       'Hormigón visto en la estructura, ladrillo en los cerramientos y barandas de hierro pintado. La obra avanza por el cuarto piso.',
     materiales: ['Hormigón visto', 'Ladrillo', 'Hierro'],
