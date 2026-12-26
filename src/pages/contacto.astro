@@ -1,7 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Flecha from '../components/Flecha.astro';
-import { contacto, tipos } from '../data/obras';
+import { contacto, consultas, obras } from '../data/obras';
+
+// Lo que el formulario necesita saber de cada obra cuando se llega desde su página (?obra=...).
+const referencias = Object.fromEntries(
+  obras.map((o) => [o.slug, { nombre: o.nombre, consulta: consultas.find((c) => c.tipos.includes(o.tipo))!.valor }]),
+);
 ---
 <Base title="Contacto" description="Consultá por tu casa, reforma u obra con Cardón, taller de arquitectura en Yerba Buena, Tucumán. Sitio de demostración." pigmento="oxido" tinta="cal">
   <section class="wrap contacto">
@@ -9,86 +14,159 @@ import { contacto, tipos } from '../data/obras';
       <h1 class="display">Contanos qué querés construir.</h1>
       <p class="lead">Con tres datos ya podemos decirte si es una obra para nosotros y cómo seguimos.</p>
       <dl class="canales">
-        <div><dt class="meta">WhatsApp</dt><dd><a href={`https://wa.me/${contacto.whatsapp}`}>{contacto.whatsappVisible}</a></dd></div>
-        <div><dt class="meta">Mail</dt><dd><a href={`mailto:${contacto.mail}`}>{contacto.mail}</a></dd></div>
+        <div><dt class="meta">WhatsApp</dt><dd>{contacto.demo ? contacto.whatsappVisible : <a href={`https://wa.me/${contacto.whatsapp}`}>{contacto.whatsappVisible}</a>}</dd></div>
+        <div><dt class="meta">Mail</dt><dd>{contacto.demo ? contacto.mail : <a href={`mailto:${contacto.mail}`}>{contacto.mail}</a>}</dd></div>
         <div><dt class="meta">Horario</dt><dd>{contacto.horario}</dd></div>
         <div><dt class="meta">Taller</dt><dd>{contacto.ciudad}. Recibimos con turno.</dd></div>
       </dl>
     </div>
 
-    <form class="form" data-form novalidate action={`https://wa.me/${contacto.whatsapp}`} method="get">
-      <div class="campo">
-        <label for="nombre">Tu nombre</label>
-        <input id="nombre" name="nombre" autocomplete="name" required aria-describedby="nombre-err" />
-        <p class="error" id="nombre-err" hidden>Escribí tu nombre para saber a quién respondemos.</p>
-      </div>
-      <fieldset class="campo">
-        <legend>Qué tipo de obra es</legend>
-        <div class="opciones">
-          {tipos.map((t, i) => (
-            <label class="opcion">
-              <input type="radio" name="tipo" value={t} checked={i === 0} />
-              <span>{t}</span>
-            </label>
-          ))}
+    <div class="panel">
+      <form class="form" data-form novalidate data-demo={contacto.demo ? '' : undefined} data-whatsapp={contacto.whatsapp} data-mail={contacto.mail}>
+        <p class="referencia" data-referencia hidden>
+          <span>Vas a mencionar <strong data-referencia-nombre></strong> como referencia.</span>
+          <button type="button" class="enlace-btn" data-referencia-quitar>Quitar</button>
+        </p>
+        <div class="campo">
+          <label for="nombre">Tu nombre</label>
+          <input id="nombre" name="nombre" autocomplete="name" required aria-describedby="nombre-err" />
+          <p class="error" id="nombre-err" hidden>Escribí tu nombre para saber a quién respondemos.</p>
         </div>
-      </fieldset>
-      <div class="campo">
-        <label for="lugar">Dónde está el terreno o la casa</label>
-        <input id="lugar" name="lugar" placeholder="Por ejemplo: Yerba Buena, Tafí del Valle" required aria-describedby="lugar-err" />
-        <p class="error" id="lugar-err" hidden>Contanos la localidad, aunque sea aproximada.</p>
-      </div>
-      <div class="campo">
-        <label for="mensaje">Qué te imaginás <span class="opt">(opcional)</span></label>
-        <textarea id="mensaje" name="mensaje" rows="5" placeholder="Cuántas personas van a vivir, para cuándo lo necesitás, si ya tenés planos..."></textarea>
-      </div>
-      <div class="form__acciones">
-        <button class="boton boton--lleno" type="submit">Enviar por WhatsApp <Flecha /></button>
-        <a class="enlace" href={`mailto:${contacto.mail}`} data-mail>Prefiero mandar un mail</a>
-      </div>
-      <p class="meta form__nota">Se abre WhatsApp con tu mensaje armado. No guardamos nada en esta página. Los datos de contacto son de demostración.</p>
-    </form>
+        <fieldset class="campo">
+          <legend>Qué querés hacer</legend>
+          <div class="opciones">
+            {consultas.map((c, i) => (
+              <label class="opcion">
+                <input type="radio" name="tipo" value={c.valor} data-frase={c.frase} checked={i === 0} />
+                <span>{c.valor}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="lugar">Dónde está el terreno o la casa</label>
+          <input id="lugar" name="lugar" autocomplete="off" placeholder="Por ejemplo: Yerba Buena, Tafí del Valle" required aria-describedby="lugar-err" />
+          <p class="error" id="lugar-err" hidden>Contanos la localidad, aunque sea aproximada.</p>
+        </div>
+        <div class="campo">
+          <label for="mensaje">Qué te imaginás <span class="opt">(opcional)</span></label>
+          <textarea id="mensaje" name="mensaje" rows="5" placeholder="Cuántas personas van a vivir, para cuándo lo necesitás, si ya tenés planos..."></textarea>
+        </div>
+        <div class="form__acciones">
+          <button class="boton boton--lleno" type="submit">Enviar por WhatsApp <Flecha /></button>
+          {!contacto.demo && <a class="enlace" href={`mailto:${contacto.mail}`} data-por-mail>Prefiero mandar un mail</a>}
+        </div>
+        <p class="meta form__nota">
+          {contacto.demo
+            ? 'Esto es una demo: al enviar vas a ver el mensaje como le llegaría al estudio. No se manda ni se guarda nada.'
+            : 'Se abre WhatsApp con tu mensaje armado. No guardamos nada en esta página.'}
+        </p>
+      </form>
+
+      <section class="listo" data-listo hidden tabindex="-1" aria-labelledby="listo-tit">
+        <h2 id="listo-tit" class="h2 listo__tit">Así llega la consulta.</h2>
+        <p>En el sitio de un estudio real se abre WhatsApp con este mensaje ya escrito. Acá no se mandó nada, porque Cardón es una demo.</p>
+        <blockquote class="listo__msg" data-listo-msg></blockquote>
+        <div class="form__acciones">
+          <button type="button" class="boton boton--lleno" data-copiar>Copiar el mensaje</button>
+          <button type="button" class="boton" data-editar>Volver a editar</button>
+        </div>
+        <p class="meta form__nota" aria-live="polite" data-copiado></p>
+      </section>
+    </div>
   </section>
+
+  <script type="application/json" data-referencias set:html={JSON.stringify(referencias)} />
 </Base>
 
 <script>
-  import { contacto } from '../data/obras';
+  type Referencias = Record<string, { nombre: string; consulta: string }>;
 
   function iniciar() {
     const form = document.querySelector<HTMLFormElement>('[data-form]');
     if (!form) return;
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
+    const demo = form.dataset.demo !== undefined;
+    const listo = $('[data-listo]')!;
+    const copiado = $('[data-copiado]')!;
+    const campos = ['nombre', 'lugar'].map((id) => ({
+      el: form.querySelector<HTMLInputElement>(`#${id}`)!,
+      err: form.querySelector<HTMLElement>(`#${id}-err`)!,
+    }));
+
+    // Si se llega desde una obra, el formulario ya viene con esa referencia y el tipo elegido.
+    const referencias = JSON.parse($('[data-referencias]')?.textContent || '{}') as Referencias;
+    let referencia = referencias[new URLSearchParams(location.search).get('obra') ?? ''];
+    const aviso = $('[data-referencia]')!;
+    if (referencia) {
+      $('[data-referencia-nombre]')!.textContent = referencia.nombre;
+      aviso.hidden = false;
+      const opcion = [...form.querySelectorAll<HTMLInputElement>('[name=tipo]')].find((r) => r.value === referencia.consulta);
+      if (opcion) opcion.checked = true;
+    }
+    $('[data-referencia-quitar]')!.addEventListener('click', () => {
+      referencia = undefined as never;
+      aviso.hidden = true;
+      campos[0].el.focus();
+    });
+
     const armar = () => {
-      const d = new FormData(form);
-      const nombre = String(d.get('nombre') || '').trim();
-      const lugar = String(d.get('lugar') || '').trim();
-      const tipo = String(d.get('tipo') || '');
-      const msg = String(d.get('mensaje') || '').trim();
-      return `Hola, soy ${nombre}. Quiero consultar por una obra de ${tipo.toLowerCase()} en ${lugar}.${msg ? `\n\n${msg}` : ''}`;
+      const valor = (n: string) => String(new FormData(form).get(n) || '').trim();
+      const frase = form.querySelector<HTMLInputElement>('[name=tipo]:checked')?.dataset.frase ?? 'un proyecto';
+      return [
+        `Hola, soy ${valor('nombre')}. Quiero consultar por ${frase} en ${valor('lugar')}.`,
+        referencia && `Vi la obra ${referencia.nombre} en su web y me interesa algo así.`,
+        valor('mensaje'),
+      ].filter(Boolean).join('\n\n');
+    };
+
+    const marcar = ({ el, err }: (typeof campos)[number]) => {
+      const mal = !el.value.trim();
+      err.hidden = !mal;
+      el.setAttribute('aria-invalid', String(mal));
+      return !mal;
     };
     const validar = () => {
-      let primero: HTMLInputElement | null = null;
-      for (const id of ['nombre', 'lugar']) {
-        const el = form.querySelector<HTMLInputElement>(`#${id}`)!;
-        const err = form.querySelector<HTMLElement>(`#${id}-err`)!;
-        const mal = !el.value.trim();
-        err.hidden = !mal;
-        el.setAttribute('aria-invalid', String(mal));
-        if (mal && !primero) primero = el;
-      }
-      primero?.focus();
-      return !primero;
+      const malos = campos.filter((c) => !marcar(c));
+      malos[0]?.el.focus();
+      return !malos.length;
     };
+    // El error se va apenas se corrige, sin esperar a otro envío.
+    campos.forEach((c) => c.el.addEventListener('input', () => {
+      if (c.el.getAttribute('aria-invalid') === 'true') marcar(c);
+    }));
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!validar()) return;
-      window.open(`https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(armar())}`, '_blank', 'noopener');
-    });
-    form.querySelector<HTMLAnchorElement>('[data-mail]')?.addEventListener('click', (e) => {
-      if (!validar()) {
-        e.preventDefault();
+      const texto = armar();
+      if (!demo) {
+        window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
         return;
       }
-      (e.currentTarget as HTMLAnchorElement).href = `mailto:${contacto.mail}?subject=${encodeURIComponent('Consulta desde la web')}&body=${encodeURIComponent(armar())}`;
+      $('[data-listo-msg]')!.textContent = texto;
+      copiado.textContent = '';
+      form.hidden = true;
+      listo.hidden = false;
+      listo.focus({ preventScroll: true });
+      listo.scrollIntoView({ block: 'start' });
+    });
+    form.querySelector<HTMLAnchorElement>('[data-por-mail]')?.addEventListener('click', (e) => {
+      if (!validar()) return e.preventDefault();
+      (e.currentTarget as HTMLAnchorElement).href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent('Consulta desde la web')}&body=${encodeURIComponent(armar())}`;
+    });
+    $('[data-copiar]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(armar());
+        copiado.textContent = 'Mensaje copiado.';
+      } catch {
+        copiado.textContent = 'No se pudo copiar. Seleccioná el texto y copialo a mano.';
+      }
+    });
+    $('[data-editar]')!.addEventListener('click', () => {
+      listo.hidden = true;
+      form.hidden = false;
+      campos[0].el.focus();
     });
   }
   document.addEventListener('astro:page-load', iniciar);
@@ -138,10 +216,8 @@ import { contacto, tipos } from '../data/obras';
       grid-template-columns: 5.5rem minmax(0, 1fr);
     }
   }
-  .form {
-    display: grid;
-    gap: var(--s-6);
-    align-content: start;
+  .panel {
+    align-self: start;
     padding: clamp(1.25rem, 3vw, 2.5rem);
     background: var(--cal);
     color: var(--basalto);
@@ -149,6 +225,53 @@ import { contacto, tipos } from '../data/obras';
     --bg: var(--cal);
     --line: color-mix(in oklab, var(--basalto) 30%, var(--cal));
     --ink-soft: color-mix(in oklab, var(--basalto) 74%, var(--cal));
+  }
+  .form,
+  .listo {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .form[hidden],
+  .listo[hidden] {
+    display: none;
+  }
+  .listo {
+    scroll-margin-top: calc(var(--header-h) + 3rem);
+  }
+  .listo:focus {
+    outline: none;
+  }
+  .listo__tit {
+    max-width: 14ch;
+  }
+  .listo__msg {
+    margin: 0;
+    padding: var(--s-5);
+    background: var(--cal-2);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .referencia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: 2px solid var(--basalto);
+  }
+  .referencia[hidden] {
+    display: none;
+  }
+  .enlace-btn {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
   }
   .campo {
     display: grid;
@@ -168,6 +291,10 @@ import { contacto, tipos } from '../data/obras';
   .opt {
     font-weight: 420;
     color: var(--ink-soft);
+  }
+  .canales a {
+    display: inline-block;
+    padding-block: 0.2rem;
   }
   input:not([type='radio']),
   textarea {

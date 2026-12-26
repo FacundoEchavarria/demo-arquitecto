@@ -23,8 +23,9 @@ const anio = 2026;
       <div>
         <p class="meta pie__tit">Escribinos</p>
         <ul>
-          <li><a href={`https://wa.me/${contacto.whatsapp}`}>WhatsApp {contacto.whatsappVisible}</a></li>
-          <li><a href={`mailto:${contacto.mail}`}>{contacto.mail}</a></li>
+          <li><a href="/contacto/">Formulario de consulta</a></li>
+          <li>{contacto.demo ? `WhatsApp ${contacto.whatsappVisible}` : <a href={`https://wa.me/${contacto.whatsapp}`}>WhatsApp {contacto.whatsappVisible}</a>}</li>
+          <li>{contacto.demo ? contacto.mail : <a href={`mailto:${contacto.mail}`}>{contacto.mail}</a>}</li>
           <li>{contacto.horario}</li>
         </ul>
       </div>
@@ -92,7 +93,7 @@ const anio = 2026;
     text-decoration: underline;
   }
   .pie__aviso {
-    max-width: 70ch;
+    max-width: 60ch;
     padding-top: var(--s-5);
     border-top: 1px solid var(--line);
     color: var(--ink-soft);
