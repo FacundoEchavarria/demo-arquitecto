@@ -1,6 +1,7 @@
 import type { PigmentoId } from './pigmentos';
 
 // Contenido de demostración: las obras, los textos y el estudio son ficticios.
+// Los nombres del equipo son de personas reales; sus puestos, no.
 // Las fotos son de Unsplash y no muestran obras reales de este estudio.
 
 export type Tipo = 'Vivienda' | 'Reforma' | 'Vivienda colectiva' | 'Equipamiento';
@@ -195,10 +196,10 @@ export const obras: Obra[] = [
 export const tipos: Tipo[] = ['Vivienda', 'Reforma', 'Vivienda colectiva', 'Equipamiento'];
 
 export const equipo = [
-  { nombre: 'Julia Rearte', rol: 'Arquitecta, socia', texto: 'Proyecto y relación con cada familia, desde la primera visita al terreno.' },
-  { nombre: 'Mateo Lizondo', rol: 'Arquitecto, socio', texto: 'Estructura, materiales y costos. Pasa más tiempo en obra que en el taller.' },
-  { nombre: 'Carla Ibáñez', rol: 'Dirección de obra', texto: 'Coordina cuadrillas, proveedores y plazos. Responde el teléfono a las siete de la mañana.' },
-  { nombre: 'Nicolás Paz', rol: 'Documentación y maquetas', texto: 'Planos, modelos 3D y las maquetas de cartón que siempre terminan en la mesa del cliente.' },
+  { nombre: 'Facundo Echavarría', rol: 'Proyecto', texto: 'Diseño y relación con cada familia, desde la primera visita al terreno.' },
+  { nombre: 'Benjamín López Ávila', rol: 'Estructura y costos', texto: 'Cálculo, materiales y presupuestos. Pasa más tiempo en obra que en el taller.' },
+  { nombre: 'Hernán González', rol: 'Dirección de obra', texto: 'Coordina cuadrillas, proveedores y plazos. Responde el teléfono a las siete de la mañana.' },
+  { nombre: 'Pablo Collante', rol: 'Documentación y maquetas', texto: 'Planos, modelos 3D y las maquetas de cartón que siempre terminan en la mesa del cliente.' },
 ];
 
 export const estudioFotos: Pick<Foto, 'id' | 'alt' | 'autor' | 'foco'>[] = [

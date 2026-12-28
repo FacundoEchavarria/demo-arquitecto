@@ -1,6 +1,6 @@
 # Cardón · demo de estudio de arquitectura
 
-Sitio de demostración para un estudio de arquitectura **ficticio** del noroeste argentino. Las obras, las personas, los datos de contacto y los textos son inventados. Las fotos son de [Unsplash](https://unsplash.com/license) y no muestran obras reales.
+Sitio de demostración para un estudio de arquitectura **ficticio** del noroeste argentino. Las obras, los datos de contacto y los textos son inventados. Los nombres del equipo son de personas reales, pero sus puestos en el estudio son inventados. Las fotos son de [Unsplash](https://unsplash.com/license) y no muestran obras reales.
 
 ## Idea
 
